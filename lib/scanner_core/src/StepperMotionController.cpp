@@ -18,7 +18,7 @@ void StepperMotionController::startJog(int32_t amount) {
   motor_.moveBy(amount);
 }
 
-void StepperMotionController::stop() {}
+void StepperMotionController::stop() { motor_.stop(); }
 
 void StepperMotionController::halt() {}
 

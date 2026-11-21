@@ -24,6 +24,7 @@ class FakeStepperMotor : public IStepperMotor {
     target_ = absolutePosition;
     speedOfLastMove_ = maxSpeed_;
     accelerationOfLastMove_ = acceleration_;
+    isDecelerating_ = false;
     isRunning_ = true;
   }
   void moveBy(int32_t steps) override {
@@ -33,11 +34,16 @@ class FakeStepperMotor : public IStepperMotor {
     target_ += steps;
     speedOfLastMove_ = maxSpeed_;
     accelerationOfLastMove_ = acceleration_;
+    isDecelerating_ = false;
     isRunning_ = true;
   }
   void run() override {}
-  void stop() override { isRunning_ = false; }
-  void halt() override { isRunning_ = false; }
+  void stop() override { isDecelerating_ = true; }  // pulses continue until rest
+  void halt() override {
+    isRunning_ = false;
+    isDecelerating_ = false;
+    target_ = position_;  // the remaining move is abandoned
+  }
   int32_t position() const override { return position_; }
   bool isRunning() const override { return isRunning_; }
 
@@ -45,10 +51,12 @@ class FakeStepperMotor : public IStepperMotor {
   void finishMove() {
     position_ = target_;
     isRunning_ = false;
+    isDecelerating_ = false;
   }
 
   bool isEnabled_ = false;
   bool isRunning_ = false;
+  bool isDecelerating_ = false;
   uint16_t maxSpeed_ = 0;
   uint16_t acceleration_ = 0;  // 0 = instant, the fake's default
   uint16_t speedOfLastMove_ = 0;

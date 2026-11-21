@@ -27,6 +27,16 @@ TEST_F(StepperMotionControllerTest, StartJogEnablesAndMovesByAmount) {
   EXPECT_EQ(motor_.target_, 200);
 }
 
+TEST_F(StepperMotionControllerTest, StopDeceleratesAndStaysEnergized) {
+  controller_.startJog(100);
+
+  controller_.stop();
+
+  EXPECT_TRUE(motor_.isRunning());
+  EXPECT_TRUE(motor_.isDecelerating_);
+  EXPECT_TRUE(motor_.isEnabled());
+}
+
 TEST_F(StepperMotionControllerTest, EnableEnergizesTheMotor) {
   controller_.enable();
 
