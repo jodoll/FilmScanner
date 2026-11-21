@@ -11,6 +11,7 @@ void StepperMotionController::startSeek() {}
 void StepperMotionController::applyOffset() {}
 
 void StepperMotionController::startJog(int32_t amount) {
+  override_ = false;
   motor_.enable();
   motor_.setMaxSpeed(config_.jogSpeed);
   motor_.setAcceleration(config_.acceleration);
