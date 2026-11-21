@@ -37,7 +37,7 @@ class FakeStepperMotor : public IStepperMotor {
     isDecelerating_ = false;
     isRunning_ = true;
   }
-  void run() override {}
+  void run() override { runCalls_ += 1; }
   void stop() override { isDecelerating_ = true; }  // pulses continue until rest
   void halt() override {
     isRunning_ = false;
@@ -57,6 +57,7 @@ class FakeStepperMotor : public IStepperMotor {
   bool isEnabled_ = false;
   bool isRunning_ = false;
   bool isDecelerating_ = false;
+  int runCalls_ = 0;
   uint16_t maxSpeed_ = 0;
   uint16_t acceleration_ = 0;  // 0 = instant, the fake's default
   uint16_t speedOfLastMove_ = 0;

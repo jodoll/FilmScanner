@@ -67,6 +67,14 @@ TEST_F(StepperMotionControllerTest, ApplyOffsetWithNegativeOffsetMovesBackward) 
   EXPECT_EQ(negativeOffsetMotor.target_, kNegativeOffsetConfig.offsetSteps);
 }
 
+TEST_F(StepperMotionControllerTest, PollRunsTheMotorWhileEnabled) {
+  controller_.enable();
+
+  controller_.poll();
+
+  EXPECT_EQ(motor_.runCalls_, 1);
+}
+
 TEST_F(StepperMotionControllerTest, StartSeekWithZeroBudgetMovesUnlimited) {
   FakeStepperMotor zeroBudgetMotor;
   StepperMotionController zeroBudgetController{zeroBudgetMotor, kZeroBudgetConfig};

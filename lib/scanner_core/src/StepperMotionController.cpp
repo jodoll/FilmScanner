@@ -65,7 +65,7 @@ void StepperMotionController::applyConfig(const MotionConfig& config) {
   config_ = config;
 }
 
-void StepperMotionController::poll() {}
+void StepperMotionController::poll() { motor_.run(); }
 
 bool StepperMotionController::isMoving() const { return motor_.isRunning(); }
 
