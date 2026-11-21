@@ -2,6 +2,10 @@
 
 namespace scanner {
 
+namespace {
+constexpr int32_t kUnlimitedSeekSteps = 1000000;
+}  // namespace
+
 StepperMotionController::StepperMotionController(IStepperMotor& motor,
                                                  const MotionConfig& config)
     : motor_(motor), config_(config) {}
@@ -10,7 +14,10 @@ void StepperMotionController::startSeek() {
   motor_.enable();
   motor_.setMaxSpeed(config_.seekSpeed);
   motor_.setAcceleration(config_.acceleration);
-  motor_.moveBy(config_.maxSeekSteps);
+  const int32_t budget = config_.maxSeekSteps == 0
+                             ? kUnlimitedSeekSteps
+                             : static_cast<int32_t>(config_.maxSeekSteps);
+  motor_.moveBy(budget);
 }
 
 void StepperMotionController::applyOffset() {}

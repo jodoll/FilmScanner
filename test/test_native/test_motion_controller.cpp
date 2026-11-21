@@ -8,6 +8,7 @@ namespace scanner {
 namespace {
 
 constexpr MotionConfig kConfig{1000, 500, 400, 25, 5000};
+constexpr MotionConfig kZeroBudgetConfig{1000, 500, 400, 25, 0};
 
 class StepperMotionControllerTest : public ::testing::Test {
  protected:
@@ -35,6 +36,15 @@ TEST_F(StepperMotionControllerTest, StartSeekMovesByTheSeekBudget) {
   EXPECT_EQ(motor_.accelerationOfLastMove_, kConfig.acceleration);
   EXPECT_TRUE(motor_.isRunning());
   EXPECT_EQ(motor_.target_, kConfig.maxSeekSteps);
+}
+
+TEST_F(StepperMotionControllerTest, StartSeekWithZeroBudgetMovesUnlimited) {
+  FakeStepperMotor zeroBudgetMotor;
+  StepperMotionController zeroBudgetController{zeroBudgetMotor, kZeroBudgetConfig};
+
+  zeroBudgetController.startSeek();
+
+  EXPECT_EQ(zeroBudgetMotor.target_, 1000000);
 }
 
 TEST_F(StepperMotionControllerTest, StopDeceleratesAndStaysEnergized) {
