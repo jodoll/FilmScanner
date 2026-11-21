@@ -27,6 +27,14 @@ TEST_F(StepperMotionControllerTest, StartJogEnablesAndMovesByAmount) {
   EXPECT_EQ(motor_.target_, 200);
 }
 
+TEST_F(StepperMotionControllerTest, EnableKeepsMotorEnergizedThroughIdle) {
+  controller_.enable();
+
+  controller_.idle();
+
+  EXPECT_TRUE(motor_.isEnabled());
+}
+
 TEST_F(StepperMotionControllerTest, IdleDeenergizesTheMotor) {
   motor_.enable();
   ASSERT_TRUE(motor_.isEnabled());  // precondition: energized, like after a move

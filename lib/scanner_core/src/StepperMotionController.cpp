@@ -21,9 +21,17 @@ void StepperMotionController::stop() {}
 
 void StepperMotionController::halt() {}
 
-void StepperMotionController::idle() { motor_.disable(); }
+void StepperMotionController::idle() {
+  if (override_) {
+    return;
+  }
+  motor_.disable();
+}
 
-void StepperMotionController::enable() {}
+void StepperMotionController::enable() {
+  override_ = true;
+  motor_.enable();
+}
 
 void StepperMotionController::disable() {}
 
