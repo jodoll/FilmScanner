@@ -11,6 +11,7 @@ StepperMotionController::StepperMotionController(IStepperMotor& motor,
     : motor_(motor), config_(config) {}
 
 void StepperMotionController::startSeek() {
+  override_ = false;
   motor_.enable();
   motor_.setMaxSpeed(config_.seekSpeed);
   motor_.setAcceleration(config_.acceleration);

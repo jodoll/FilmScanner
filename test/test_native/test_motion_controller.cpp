@@ -111,6 +111,14 @@ TEST_F(StepperMotionControllerTest, HaltClearsTheMaintenanceOverride) {
   EXPECT_FALSE(motor_.isEnabled());
 }
 
+TEST_F(StepperMotionControllerTest, StartSeekClearsTheMaintenanceOverride) {
+  controller_.enable();
+  controller_.startSeek();
+  controller_.idle();
+
+  EXPECT_FALSE(motor_.isEnabled());
+}
+
 TEST_F(StepperMotionControllerTest, StartJogClearsMaintenanceOverride) {
   controller_.enable();
   controller_.startJog(100);
