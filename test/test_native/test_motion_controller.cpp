@@ -27,6 +27,16 @@ TEST_F(StepperMotionControllerTest, StartJogEnablesAndMovesByAmount) {
   EXPECT_EQ(motor_.target_, 200);
 }
 
+TEST_F(StepperMotionControllerTest, StartSeekMovesByTheSeekBudget) {
+  controller_.startSeek();
+
+  EXPECT_TRUE(motor_.isEnabled());
+  EXPECT_EQ(motor_.speedOfLastMove_, kConfig.seekSpeed);
+  EXPECT_EQ(motor_.accelerationOfLastMove_, kConfig.acceleration);
+  EXPECT_TRUE(motor_.isRunning());
+  EXPECT_EQ(motor_.target_, kConfig.maxSeekSteps);
+}
+
 TEST_F(StepperMotionControllerTest, StopDeceleratesAndStaysEnergized) {
   controller_.startJog(100);
 

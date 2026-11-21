@@ -6,7 +6,12 @@ StepperMotionController::StepperMotionController(IStepperMotor& motor,
                                                  const MotionConfig& config)
     : motor_(motor), config_(config) {}
 
-void StepperMotionController::startSeek() {}
+void StepperMotionController::startSeek() {
+  motor_.enable();
+  motor_.setMaxSpeed(config_.seekSpeed);
+  motor_.setAcceleration(config_.acceleration);
+  motor_.moveBy(config_.maxSeekSteps);
+}
 
 void StepperMotionController::applyOffset() {}
 
