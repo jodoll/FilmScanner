@@ -38,6 +38,14 @@ TEST_F(StepperMotionControllerTest, StartSeekMovesByTheSeekBudget) {
   EXPECT_EQ(motor_.target_, kConfig.maxSeekSteps);
 }
 
+TEST_F(StepperMotionControllerTest, ApplyOffsetMovesByTheConfiguredOffset) {
+  controller_.applyOffset();
+
+  EXPECT_TRUE(motor_.isEnabled());
+  EXPECT_TRUE(motor_.isRunning());
+  EXPECT_EQ(motor_.target_, kConfig.offsetSteps);
+}
+
 TEST_F(StepperMotionControllerTest, StartSeekWithZeroBudgetMovesUnlimited) {
   FakeStepperMotor zeroBudgetMotor;
   StepperMotionController zeroBudgetController{zeroBudgetMotor, kZeroBudgetConfig};

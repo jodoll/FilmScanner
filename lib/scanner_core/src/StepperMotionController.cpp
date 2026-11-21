@@ -21,7 +21,10 @@ void StepperMotionController::startSeek() {
   motor_.moveBy(budget);
 }
 
-void StepperMotionController::applyOffset() {}
+void StepperMotionController::applyOffset() {
+  motor_.enable();
+  motor_.moveBy(config_.offsetSteps);
+}
 
 void StepperMotionController::startJog(int32_t amount) {
   override_ = false;
