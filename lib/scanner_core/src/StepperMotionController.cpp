@@ -20,7 +20,10 @@ void StepperMotionController::startJog(int32_t amount) {
 
 void StepperMotionController::stop() { motor_.stop(); }
 
-void StepperMotionController::halt() { motor_.halt(); }
+void StepperMotionController::halt() {
+  override_ = false;
+  motor_.halt();
+}
 
 void StepperMotionController::idle() {
   if (override_) {
