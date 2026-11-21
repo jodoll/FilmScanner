@@ -33,6 +33,14 @@ TEST_F(StepperMotionControllerTest, EnableEnergizesTheMotor) {
   EXPECT_TRUE(motor_.isEnabled());
 }
 
+TEST_F(StepperMotionControllerTest, DisableDeenergizesTheMotor) {
+  controller_.enable();
+
+  controller_.disable();
+
+  EXPECT_FALSE(motor_.isEnabled());
+}
+
 TEST_F(StepperMotionControllerTest, IdleDeenergizesTheMotor) {
   motor_.enable();  // energized, like after a move
 
@@ -46,6 +54,14 @@ TEST_F(StepperMotionControllerTest, IdleKeepsMotorEnergizedWhileOverridden) {
   controller_.idle();
 
   EXPECT_TRUE(motor_.isEnabled());
+}
+
+TEST_F(StepperMotionControllerTest, DisableClearsTheMaintenanceOverride) {
+  controller_.enable();
+  controller_.disable();
+  controller_.idle();
+
+  EXPECT_FALSE(motor_.isEnabled());
 }
 
 TEST_F(StepperMotionControllerTest, StartJogClearsMaintenanceOverride) {

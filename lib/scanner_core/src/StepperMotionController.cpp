@@ -34,7 +34,10 @@ void StepperMotionController::enable() {
   motor_.enable();
 }
 
-void StepperMotionController::disable() {}
+void StepperMotionController::disable() {
+  override_ = false;
+  motor_.disable();
+}
 
 void StepperMotionController::applyConfig(const MotionConfig& config) {
   config_ = config;
