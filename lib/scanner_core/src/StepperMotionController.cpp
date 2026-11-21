@@ -21,7 +21,7 @@ void StepperMotionController::stop() {}
 
 void StepperMotionController::halt() {}
 
-void StepperMotionController::idle() {}
+void StepperMotionController::idle() { motor_.disable(); }
 
 void StepperMotionController::enable() {}
 

@@ -9,7 +9,7 @@ namespace {
 
 constexpr MotionConfig kConfig{1000, 500, 400, 25, 5000};
 
-class StepperMotionControllerJog : public ::testing::Test {
+class StepperMotionControllerTest : public ::testing::Test {
  protected:
   void SetUp() override { controller_.applyConfig(kConfig); }
 
@@ -17,7 +17,7 @@ class StepperMotionControllerJog : public ::testing::Test {
   StepperMotionController controller_{motor_, kConfig};
 };
 
-TEST_F(StepperMotionControllerJog, StartJogEnablesAndMovesByAmount) {
+TEST_F(StepperMotionControllerTest, StartJogEnablesAndMovesByAmount) {
   controller_.startJog(200);
 
   EXPECT_TRUE(motor_.isEnabled());
@@ -25,6 +25,15 @@ TEST_F(StepperMotionControllerJog, StartJogEnablesAndMovesByAmount) {
   EXPECT_EQ(motor_.accelerationOfLastMove_, kConfig.acceleration);
   EXPECT_TRUE(motor_.isRunning());
   EXPECT_EQ(motor_.target_, 200);
+}
+
+TEST_F(StepperMotionControllerTest, IdleDeenergizesTheMotor) {
+  motor_.enable();
+  ASSERT_TRUE(motor_.isEnabled());  // precondition: energized, like after a move
+
+  controller_.idle();
+
+  EXPECT_FALSE(motor_.isEnabled());
 }
 
 }  // namespace
