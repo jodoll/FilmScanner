@@ -10,6 +10,7 @@ namespace {
 constexpr MotionConfig kConfig{1000, 500, 400, 25, 5000};
 constexpr MotionConfig kZeroBudgetConfig{1000, 500, 400, 25, 0};
 constexpr MotionConfig kZeroOffsetConfig{1000, 500, 400, 0, 5000};
+constexpr MotionConfig kNegativeOffsetConfig{1000, 500, 400, -25, 5000};
 
 class StepperMotionControllerTest : public ::testing::Test {
  protected:
@@ -54,6 +55,16 @@ TEST_F(StepperMotionControllerTest, ApplyOffsetWithZeroOffsetStartsNoMotion) {
   zeroOffsetController.applyOffset();
 
   EXPECT_FALSE(zeroOffsetMotor.isRunning());
+}
+
+TEST_F(StepperMotionControllerTest, ApplyOffsetWithNegativeOffsetMovesBackward) {
+  FakeStepperMotor negativeOffsetMotor;
+  StepperMotionController negativeOffsetController{
+      negativeOffsetMotor, kNegativeOffsetConfig};
+
+  negativeOffsetController.applyOffset();
+
+  EXPECT_EQ(negativeOffsetMotor.target_, kNegativeOffsetConfig.offsetSteps);
 }
 
 TEST_F(StepperMotionControllerTest, StartSeekWithZeroBudgetMovesUnlimited) {
