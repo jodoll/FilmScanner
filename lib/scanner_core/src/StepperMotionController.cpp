@@ -1,0 +1,42 @@
+#include "scanner_core/StepperMotionController.h"
+
+namespace scanner {
+
+StepperMotionController::StepperMotionController(IStepperMotor& motor,
+                                                 const MotionConfig& config)
+    : motor_(motor), config_(config) {}
+
+void StepperMotionController::startSeek() {}
+
+void StepperMotionController::applyOffset() {}
+
+void StepperMotionController::startJog(int32_t amount) {
+  motor_.enable();
+  motor_.setMaxSpeed(config_.jogSpeed);
+  motor_.setAcceleration(config_.acceleration);
+  motor_.moveBy(amount);
+}
+
+void StepperMotionController::stop() {}
+
+void StepperMotionController::halt() {}
+
+void StepperMotionController::idle() {}
+
+void StepperMotionController::enable() {}
+
+void StepperMotionController::disable() {}
+
+void StepperMotionController::applyConfig(const MotionConfig& config) {
+  config_ = config;
+}
+
+void StepperMotionController::poll() {}
+
+bool StepperMotionController::isMoving() const { return motor_.isRunning(); }
+
+bool StepperMotionController::isEnabled() const { return motor_.isEnabled(); }
+
+int32_t StepperMotionController::position() const { return motor_.position(); }
+
+}  // namespace scanner

@@ -1,0 +1,31 @@
+#include <gtest/gtest.h>
+
+#include "fakes/FakeStepperMotor.h"
+#include "scanner_core/MotionConfig.h"
+#include "scanner_core/StepperMotionController.h"
+
+namespace scanner {
+namespace {
+
+constexpr MotionConfig kConfig{1000, 500, 400, 25, 5000};
+
+class StepperMotionControllerJog : public ::testing::Test {
+ protected:
+  void SetUp() override { controller_.applyConfig(kConfig); }
+
+  FakeStepperMotor motor_;
+  StepperMotionController controller_{motor_, kConfig};
+};
+
+TEST_F(StepperMotionControllerJog, StartJogEnablesAndMovesByAmount) {
+  controller_.startJog(200);
+
+  EXPECT_TRUE(motor_.isEnabled());
+  EXPECT_EQ(motor_.speedOfLastMove_, kConfig.jogSpeed);
+  EXPECT_EQ(motor_.accelerationOfLastMove_, kConfig.acceleration);
+  EXPECT_TRUE(motor_.isRunning());
+  EXPECT_EQ(motor_.target_, 200);
+}
+
+}  // namespace
+}  // namespace scanner
