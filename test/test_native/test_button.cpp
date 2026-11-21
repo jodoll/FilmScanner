@@ -18,6 +18,15 @@ class ButtonTest : public ::testing::Test {
   Button button_{input_, kConfig, clock_};
 };
 
+TEST_F(ButtonTest, NoEventWhenInputDoesNotChange) {
+  button_.begin();
+
+  button_.update();
+  button_.update();
+
+  EXPECT_EQ(button_.consumeEvent(), ButtonEvent::NONE);
+}
+
 TEST_F(ButtonTest, ShortPressEmitsShortPressOnRelease) {
   button_.begin();
 
