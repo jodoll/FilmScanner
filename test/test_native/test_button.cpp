@@ -1,0 +1,35 @@
+#include <gtest/gtest.h>
+
+#include "fakes/FakeClock.h"
+#include "fakes/FakeInput.h"
+#include "scanner_core/Button.h"
+#include "scanner_core/ButtonConfig.h"
+#include "scanner_core/Types.h"
+
+namespace scanner {
+namespace {
+
+constexpr ButtonConfig kConfig{10, 2000};
+
+class ButtonTest : public ::testing::Test {
+ protected:
+  FakeInput input_;
+  FakeClock clock_;
+  Button button_{input_, kConfig, clock_};
+};
+
+TEST_F(ButtonTest, ShortPressEmitsShortPressOnRelease) {
+  button_.begin();
+
+  input_.setActive(true);
+  clock_.advance(kConfig.debounceMs + 1);
+  button_.update();
+  input_.setActive(false);
+  clock_.advance(kConfig.debounceMs + 1);
+  button_.update();
+
+  EXPECT_EQ(button_.consumeEvent(), ButtonEvent::SHORT_PRESS);
+}
+
+}  // namespace
+}  // namespace scanner
