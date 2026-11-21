@@ -23,6 +23,9 @@ void StepperMotionController::startSeek() {
 
 void StepperMotionController::applyOffset() {
   motor_.enable();
+  if (config_.offsetSteps == 0) {
+    return;
+  }
   motor_.moveBy(config_.offsetSteps);
 }
 
