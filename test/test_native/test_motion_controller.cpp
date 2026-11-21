@@ -75,6 +75,12 @@ TEST_F(StepperMotionControllerTest, PollRunsTheMotorWhileEnabled) {
   EXPECT_EQ(motor_.runCalls_, 1);
 }
 
+TEST_F(StepperMotionControllerTest, PollDoesNotRunTheMotorWhileDisabled) {
+  controller_.poll();
+
+  EXPECT_EQ(motor_.runCalls_, 0);
+}
+
 TEST_F(StepperMotionControllerTest, StartSeekWithZeroBudgetMovesUnlimited) {
   FakeStepperMotor zeroBudgetMotor;
   StepperMotionController zeroBudgetController{zeroBudgetMotor, kZeroBudgetConfig};
