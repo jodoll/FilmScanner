@@ -37,6 +37,15 @@ TEST_F(StepperMotionControllerTest, StopDeceleratesAndStaysEnergized) {
   EXPECT_TRUE(motor_.isEnabled());
 }
 
+TEST_F(StepperMotionControllerTest, HaltStopsImmediatelyAndStaysEnergized) {
+  controller_.startJog(100);
+
+  controller_.halt();
+
+  EXPECT_FALSE(motor_.isRunning());
+  EXPECT_TRUE(motor_.isEnabled());
+}
+
 TEST_F(StepperMotionControllerTest, EnableEnergizesTheMotor) {
   controller_.enable();
 
