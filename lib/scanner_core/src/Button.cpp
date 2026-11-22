@@ -5,11 +5,18 @@ namespace scanner {
 Button::Button(IInput& input, const ButtonConfig& config, IClock& clock)
     : input_(input), config_(config), clock_(clock) {}
 
-void Button::begin() {}
+void Button::begin() { ignoreUntilRelease_ = input_.read(); }
 
 void Button::update() {
-  const bool wasActive = pressedOnLastUpdate_;
   const bool active = input_.read();
+  if (ignoreUntilRelease_) {
+    pressedOnLastUpdate_ = active;
+    if (!active) {
+      ignoreUntilRelease_ = false;
+    }
+    return;
+  }
+  const bool wasActive = pressedOnLastUpdate_;
   pressedOnLastUpdate_ = active;
   if (wasActive && !active) {
     pendingEvent_ = ButtonEvent::SHORT_PRESS;

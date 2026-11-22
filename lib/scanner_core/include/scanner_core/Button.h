@@ -24,6 +24,7 @@ class Button {
   ButtonConfig config_;
   IClock& clock_;
   bool pressedOnLastUpdate_ = false;
+  bool ignoreUntilRelease_ = false;
   ButtonEvent pendingEvent_ = ButtonEvent::NONE;
 };
 
