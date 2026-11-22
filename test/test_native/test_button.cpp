@@ -18,6 +18,19 @@ class ButtonTest : public ::testing::Test {
   Button button_{input_, kConfig, clock_};
 };
 
+TEST_F(ButtonTest, PressShorterThanDebounceEmitsNothing) {
+  button_.begin();
+
+  input_.setActive(true);
+  clock_.advance(kConfig.debounceMs - 1);
+  button_.update();
+  input_.setActive(false);
+  clock_.advance(1);
+  button_.update();
+
+  EXPECT_EQ(button_.consumeEvent(), ButtonEvent::NONE);
+}
+
 TEST_F(ButtonTest, ContactHeldAtBootIsIgnoredUntilReleased) {
   input_.setActive(true);
 
@@ -44,7 +57,11 @@ TEST_F(ButtonTest, ShortPressEmitsShortPressOnRelease) {
   input_.setActive(true);
   clock_.advance(kConfig.debounceMs + 1);
   button_.update();
+  clock_.advance(kConfig.debounceMs + 1);
+  button_.update();
   input_.setActive(false);
+  clock_.advance(kConfig.debounceMs + 1);
+  button_.update();
   clock_.advance(kConfig.debounceMs + 1);
   button_.update();
 
