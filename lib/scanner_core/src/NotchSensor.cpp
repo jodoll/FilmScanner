@@ -19,6 +19,7 @@ void NotchSensor::update() {
       isClosed_ = true;
     } else if (!isLevelActive && isClosed_) {
       pendingOpenEvent_ = true;
+      isClosed_ = false;
     }
   }
 }

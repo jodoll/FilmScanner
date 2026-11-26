@@ -89,5 +89,54 @@ TEST_F(NotchSensorTest, OpenTransitionAfterDebounceEmitsOpenEvent) {
   EXPECT_TRUE(notch_.consumeOpenEvent());
 }
 
+TEST_F(NotchSensorTest, StayingOpenDoesNotRearmTheOpenEvent) {
+  notch_.begin();
+
+  input_.setActive(true);
+  clock_.advance(kConfig.debounceMs);
+  notch_.update();
+  clock_.advance(kConfig.debounceMs);
+  notch_.update();
+  notch_.consumeClosedEvent();
+
+  input_.setActive(false);
+  clock_.advance(kConfig.debounceMs);
+  notch_.update();
+  clock_.advance(kConfig.debounceMs);
+  notch_.update();
+  notch_.consumeOpenEvent();
+
+  clock_.advance(kConfig.debounceMs);
+  notch_.update();
+
+  EXPECT_FALSE(notch_.consumeOpenEvent());
+}
+
+TEST_F(NotchSensorTest, ClosedEventFiresAgainAfterTheNotchOpens) {
+  notch_.begin();
+
+  input_.setActive(true);
+  clock_.advance(kConfig.debounceMs);
+  notch_.update();
+  clock_.advance(kConfig.debounceMs);
+  notch_.update();
+  notch_.consumeClosedEvent();
+
+  input_.setActive(false);
+  clock_.advance(kConfig.debounceMs);
+  notch_.update();
+  clock_.advance(kConfig.debounceMs);
+  notch_.update();
+  notch_.consumeOpenEvent();
+
+  input_.setActive(true);
+  clock_.advance(kConfig.debounceMs);
+  notch_.update();
+  clock_.advance(kConfig.debounceMs);
+  notch_.update();
+
+  EXPECT_TRUE(notch_.consumeClosedEvent());
+}
+
 }  // namespace
 }  // namespace scanner
