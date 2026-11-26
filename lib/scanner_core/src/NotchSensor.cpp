@@ -7,7 +7,13 @@ NotchSensor::NotchSensor(IInput& input, const NotchConfig& config, IClock& clock
 
 void NotchSensor::begin() {}
 
-void NotchSensor::update() { pendingClosedEvent_ = input_.read(); }
+void NotchSensor::update() {
+  const bool isLevelActive = input_.read();
+  if (isLevelActive && !isClosed_) {
+    pendingClosedEvent_ = true;
+    isClosed_ = true;
+  }
+}
 
 void NotchSensor::applyConfig(const NotchConfig& config) { config_ = config; }
 
