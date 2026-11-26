@@ -9,7 +9,12 @@ void NotchSensor::begin() {}
 
 void NotchSensor::update() {
   const bool isLevelActive = input_.read();
-  if (isLevelActive && !isClosed_) {
+  const uint32_t now = clock_.nowMs();
+  if (isLevelActive != lastLevelActive_) {
+    lastLevelActive_ = isLevelActive;
+    lastLevelChangeMs_ = now;
+  } else if ((now - lastLevelChangeMs_) >= config_.debounceMs &&
+             isLevelActive && !isClosed_) {
     pendingClosedEvent_ = true;
     isClosed_ = true;
   }

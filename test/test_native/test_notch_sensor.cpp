@@ -52,5 +52,23 @@ TEST_F(NotchSensorTest, StayingClosedDoesNotRearmTheClosedEvent) {
   EXPECT_FALSE(notch_.consumeClosedEvent());
 }
 
+TEST_F(NotchSensorTest, BounceShorterThanTheDebounceWindowEmitsNothing) {
+  notch_.begin();
+
+  input_.setActive(true);
+  clock_.advance(kConfig.debounceMs - 1);
+  notch_.update();
+
+  input_.setActive(false);
+  clock_.advance(1);
+  notch_.update();
+
+  clock_.advance(kConfig.debounceMs);
+  notch_.update();
+
+  EXPECT_FALSE(notch_.consumeClosedEvent());
+  EXPECT_FALSE(notch_.consumeOpenEvent());
+}
+
 }  // namespace
 }  // namespace scanner
