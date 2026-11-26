@@ -22,6 +22,7 @@ class NotchSensor {
   IInput& input_;
   NotchConfig config_;
   IClock& clock_;
+  bool pendingClosedEvent_ = false;
 };
 
 }  // namespace scanner

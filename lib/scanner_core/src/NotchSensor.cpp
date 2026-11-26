@@ -7,11 +7,15 @@ NotchSensor::NotchSensor(IInput& input, const NotchConfig& config, IClock& clock
 
 void NotchSensor::begin() {}
 
-void NotchSensor::update() {}
+void NotchSensor::update() { pendingClosedEvent_ = input_.read(); }
 
 void NotchSensor::applyConfig(const NotchConfig& config) { config_ = config; }
 
-bool NotchSensor::consumeClosedEvent() { return false; }
+bool NotchSensor::consumeClosedEvent() {
+  const bool event = pendingClosedEvent_;
+  pendingClosedEvent_ = false;
+  return event;
+}
 
 bool NotchSensor::consumeOpenEvent() { return false; }
 
