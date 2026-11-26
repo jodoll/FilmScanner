@@ -14,7 +14,7 @@ void Button::update() {
   updatePressedState(isLevelActive, now);
 
   if (isIgnoringBootContact_) {
-    exitIgnoreIfReleased(isLevelActive);
+    exitIgnoreIfReleased(isLevelActive, now);
     return;
   }
   emitLongPressIfPressedLongEnough(now);
@@ -48,10 +48,9 @@ bool Button::isLongPressDue(uint32_t now) const {
   return (now - pressStartMs_) >= config_.longPressMs;
 }
 
-void Button::exitIgnoreIfReleased(bool isLevelActive) {
-  if (!isLevelActive) {
+void Button::exitIgnoreIfReleased(bool isLevelActive, uint32_t now) {
+  if (!isLevelActive && isLevelDebounced(now)) {
     isIgnoringBootContact_ = false;
-    isPressInProgress_ = false;  // the boot press never belonged to this detector
   }
 }
 

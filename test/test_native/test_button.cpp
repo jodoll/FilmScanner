@@ -139,5 +139,32 @@ TEST_F(ButtonTest, ApplyConfigAppliesOnTheNextUpdate) {
   EXPECT_EQ(button_.consumeEvent(), ButtonEvent::LONG_PRESS);
 }
 
+TEST_F(ButtonTest, QuickRepressAfterBootReleaseIsIgnored) {
+  input_.setActive(true);
+
+  button_.begin();
+  button_.update();
+
+  input_.setActive(false);
+  clock_.advance(5);
+  button_.update();
+
+  input_.setActive(true);
+  clock_.advance(1);
+  button_.update();
+  clock_.advance(kConfig.debounceMs + 1);
+  button_.update();
+  clock_.advance(kConfig.debounceMs + 1);
+  button_.update();
+
+  input_.setActive(false);
+  clock_.advance(kConfig.debounceMs + 1);
+  button_.update();
+  clock_.advance(kConfig.debounceMs + 1);
+  button_.update();
+
+  EXPECT_EQ(button_.consumeEvent(), ButtonEvent::NONE);
+}
+
 }  // namespace
 }  // namespace scanner
