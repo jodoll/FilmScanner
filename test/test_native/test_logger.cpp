@@ -8,6 +8,7 @@ namespace scanner {
 namespace {
 
 constexpr LogConfig kInfoLevel{2};  // docs/05 §6: the default level is INFO
+constexpr LogConfig kDebugLevel{3};
 
 class LoggerTest : public ::testing::Test {
  protected:
@@ -21,6 +22,16 @@ TEST_F(LoggerTest, ErrorMessageReachesSinkWithLevelZero) {
   ASSERT_TRUE(sink_.hasLine());
   EXPECT_EQ(sink_.lastLevel(), 0);
   EXPECT_STREQ(sink_.lastMessage(), "run failed");
+}
+
+TEST_F(LoggerTest, DebugMessageReachesSinkAtDebugLevel) {
+  Logger logger{sink_, kDebugLevel};
+
+  logger.debug("step timing");
+
+  ASSERT_TRUE(sink_.hasLine());
+  EXPECT_EQ(sink_.lastLevel(), 3);
+  EXPECT_STREQ(sink_.lastMessage(), "step timing");
 }
 
 }  // namespace

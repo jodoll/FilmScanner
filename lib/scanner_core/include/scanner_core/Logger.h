@@ -15,6 +15,7 @@ class Logger {
   Logger(ILogSink& sink, const LogConfig& config);
 
   void error(const char* message);
+  void debug(const char* message);
 
  private:
   ILogSink& sink_;
