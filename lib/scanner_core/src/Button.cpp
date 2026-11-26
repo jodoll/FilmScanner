@@ -38,8 +38,9 @@ bool Button::isLevelDebounced(uint32_t now) const {
 }
 
 void Button::emitLongPressIfPressedLongEnough(uint32_t now) {
-  if (isPressed_ && isLongPressDue(now)) {
+  if (isPressed_ && !isPressLong_ && isLongPressDue(now)) {
     pendingEvent_ = ButtonEvent::LONG_PRESS;
+    isPressLong_ = true;
   }
 }
 
@@ -57,9 +58,14 @@ void Button::exitIgnoreIfReleased(bool isLevelActive) {
 void Button::emitShortPressIfReleased() {
   const bool wasPressInProgress = isPressInProgress_;
   isPressInProgress_ = isPressed_;
-  if (wasPressInProgress && !isPressInProgress_) {
-    pendingEvent_ = ButtonEvent::SHORT_PRESS;
+  if (!wasPressInProgress || isPressInProgress_) {
+    return;
   }
+  if (isPressLong_) {
+    isPressLong_ = false;
+    return;
+  }
+  pendingEvent_ = ButtonEvent::SHORT_PRESS;
 }
 
 void Button::applyConfig(const ButtonConfig& config) { config_ = config; }

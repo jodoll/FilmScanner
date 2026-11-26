@@ -83,5 +83,44 @@ TEST_F(ButtonTest, PressHeldForLongPressMsEmitsLongPressWhileHeld) {
   EXPECT_EQ(button_.consumeEvent(), ButtonEvent::LONG_PRESS);
 }
 
+TEST_F(ButtonTest, ReleasingALongPressEmitsNothing) {
+  button_.begin();
+
+  input_.setActive(true);
+  clock_.advance(kConfig.debounceMs + 1);
+  button_.update();
+  clock_.advance(kConfig.debounceMs + 1);
+  button_.update();
+  clock_.advance(kConfig.longPressMs);
+  button_.update();
+  button_.consumeEvent();
+
+  input_.setActive(false);
+  clock_.advance(kConfig.debounceMs + 1);
+  button_.update();
+  clock_.advance(kConfig.debounceMs + 1);
+  button_.update();
+
+  EXPECT_EQ(button_.consumeEvent(), ButtonEvent::NONE);
+}
+
+TEST_F(ButtonTest, LongPressEmitsLongPressOnlyOnce) {
+  button_.begin();
+
+  input_.setActive(true);
+  clock_.advance(kConfig.debounceMs + 1);
+  button_.update();
+  clock_.advance(kConfig.debounceMs + 1);
+  button_.update();
+  clock_.advance(kConfig.longPressMs);
+  button_.update();
+  button_.consumeEvent();
+
+  clock_.advance(kConfig.debounceMs + 1);
+  button_.update();
+
+  EXPECT_EQ(button_.consumeEvent(), ButtonEvent::NONE);
+}
+
 }  // namespace
 }  // namespace scanner
