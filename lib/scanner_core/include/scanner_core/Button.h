@@ -21,9 +21,11 @@ class Button {
 
  private:
   void updatePressedState(bool isLevelActive, uint32_t now);
-  bool isLevelStableLongEnough(uint32_t now) const;
+  bool isLevelDebounced(uint32_t now) const;
+  bool isLongPressDue(uint32_t now) const;
   void exitIgnoreOnRelease(bool isLevelActive);
-  void emitShortPressOnRelease();
+  void emitLongPressIfPressedLongEnough(uint32_t now);
+  void emitShortPressIfReleased();
 
   IInput& input_;
   ButtonConfig config_;
@@ -33,6 +35,7 @@ class Button {
   bool isPressed_ = false;
   bool isPressInProgress_ = false;
   bool isIgnoringBootContact_ = false;
+  uint32_t pressStartMs_ = 0;
   ButtonEvent pendingEvent_ = ButtonEvent::NONE;
 };
 

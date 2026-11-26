@@ -68,5 +68,20 @@ TEST_F(ButtonTest, ShortPressEmitsShortPressOnRelease) {
   EXPECT_EQ(button_.consumeEvent(), ButtonEvent::SHORT_PRESS);
 }
 
+TEST_F(ButtonTest, PressHeldForLongPressMsEmitsLongPressWhileHeld) {
+  button_.begin();
+
+  input_.setActive(true);
+  clock_.advance(kConfig.debounceMs + 1);
+  button_.update();
+  clock_.advance(kConfig.debounceMs + 1);
+  button_.update();
+
+  clock_.advance(kConfig.longPressMs);
+  button_.update();
+
+  EXPECT_EQ(button_.consumeEvent(), ButtonEvent::LONG_PRESS);
+}
+
 }  // namespace
 }  // namespace scanner

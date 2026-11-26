@@ -17,20 +17,34 @@ void Button::update() {
     exitIgnoreOnRelease(isLevelActive);
     return;
   }
-  emitShortPressOnRelease();
+  emitLongPressIfPressedLongEnough(now);
+  emitShortPressIfReleased();
 }
 
 void Button::updatePressedState(bool isLevelActive, uint32_t now) {
   if (isLevelActive != lastLevelActive_) {
     lastLevelActive_ = isLevelActive;
     lastLevelChangeMs_ = now;
-  } else if (isLevelStableLongEnough(now)) {
+  } else if (isLevelDebounced(now)) {
+    if (isLevelActive && !isPressed_) {
+      pressStartMs_ = now;
+    }
     isPressed_ = isLevelActive;
   }
 }
 
-bool Button::isLevelStableLongEnough(uint32_t now) const {
+bool Button::isLevelDebounced(uint32_t now) const {
   return (now - lastLevelChangeMs_) >= config_.debounceMs;
+}
+
+void Button::emitLongPressIfPressedLongEnough(uint32_t now) {
+  if (isPressed_ && isLongPressDue(now)) {
+    pendingEvent_ = ButtonEvent::LONG_PRESS;
+  }
+}
+
+bool Button::isLongPressDue(uint32_t now) const {
+  return (now - pressStartMs_) >= config_.longPressMs;
 }
 
 void Button::exitIgnoreOnRelease(bool isLevelActive) {
@@ -40,7 +54,7 @@ void Button::exitIgnoreOnRelease(bool isLevelActive) {
   }
 }
 
-void Button::emitShortPressOnRelease() {
+void Button::emitShortPressIfReleased() {
   const bool wasPressInProgress = isPressInProgress_;
   isPressInProgress_ = isPressed_;
   if (wasPressInProgress && !isPressInProgress_) {
