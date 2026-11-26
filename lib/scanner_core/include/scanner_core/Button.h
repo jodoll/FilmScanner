@@ -20,14 +20,19 @@ class Button {
   ButtonEvent consumeEvent();
 
  private:
+  void updatePressedState(bool isLevelActive, uint32_t now);
+  bool isLevelStableLongEnough(uint32_t now) const;
+  void exitIgnoreOnRelease(bool isLevelActive);
+  void emitShortPressOnRelease();
+
   IInput& input_;
   ButtonConfig config_;
   IClock& clock_;
-  bool pressedOnLastUpdate_ = false;
-  bool rawActive_ = false;
-  bool debouncedActive_ = false;
-  bool ignoreUntilRelease_ = false;
-  uint32_t rawChangedMs_ = 0;
+  bool lastLevelActive_ = false;
+  uint32_t lastLevelChangeMs_ = 0;
+  bool isPressed_ = false;
+  bool isPressInProgress_ = false;
+  bool isIgnoringBootContact_ = false;
   ButtonEvent pendingEvent_ = ButtonEvent::NONE;
 };
 
