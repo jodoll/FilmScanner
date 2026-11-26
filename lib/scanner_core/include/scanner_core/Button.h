@@ -23,7 +23,7 @@ class Button {
   void updatePressedState(bool isLevelActive, uint32_t now);
   bool isLevelDebounced(uint32_t now) const;
   bool isLongPressDue(uint32_t now) const;
-  void exitIgnoreOnRelease(bool isLevelActive);
+  void exitIgnoreIfReleased(bool isLevelActive);
   void emitLongPressIfPressedLongEnough(uint32_t now);
   void emitShortPressIfReleased();
 
