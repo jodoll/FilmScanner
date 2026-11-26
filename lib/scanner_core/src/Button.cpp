@@ -18,7 +18,7 @@ void Button::update() {
     return;
   }
   emitLongPressIfPressedLongEnough(now);
-  emitShortPressIfReleased();
+  endPressIfReleased();
 }
 
 void Button::updatePressedState(bool isLevelActive, uint32_t now) {
@@ -55,7 +55,7 @@ void Button::exitIgnoreIfReleased(bool isLevelActive) {
   }
 }
 
-void Button::emitShortPressIfReleased() {
+void Button::endPressIfReleased() {
   const bool wasPressInProgress = isPressInProgress_;
   isPressInProgress_ = isPressed_;
   if (!wasPressInProgress || isPressInProgress_) {

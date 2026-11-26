@@ -25,7 +25,7 @@ class Button {
   bool isLongPressDue(uint32_t now) const;
   void exitIgnoreIfReleased(bool isLevelActive);
   void emitLongPressIfPressedLongEnough(uint32_t now);
-  void emitShortPressIfReleased();
+  void endPressIfReleased();
 
   IInput& input_;
   ButtonConfig config_;
