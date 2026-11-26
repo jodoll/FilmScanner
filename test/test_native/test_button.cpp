@@ -122,5 +122,22 @@ TEST_F(ButtonTest, LongPressEmitsLongPressOnlyOnce) {
   EXPECT_EQ(button_.consumeEvent(), ButtonEvent::NONE);
 }
 
+TEST_F(ButtonTest, ApplyConfigAppliesOnTheNextUpdate) {
+  button_.begin();
+
+  input_.setActive(true);
+  clock_.advance(kConfig.debounceMs + 1);
+  button_.update();
+  clock_.advance(kConfig.debounceMs + 1);
+  button_.update();
+
+  // A zero long-press threshold makes the press long on the next update --
+  // but only if applyConfig has taken effect.
+  button_.applyConfig(ButtonConfig{kConfig.debounceMs, 0});
+  button_.update();
+
+  EXPECT_EQ(button_.consumeEvent(), ButtonEvent::LONG_PRESS);
+}
+
 }  // namespace
 }  // namespace scanner
