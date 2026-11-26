@@ -12,6 +12,10 @@ void Logger::debug(const char* message) {
   write(static_cast<uint8_t>(LogLevel::DEBUG), message);
 }
 
+void Logger::applyConfig(const LogConfig& config) {
+  config_ = config;
+}
+
 void Logger::write(uint8_t level, const char* message) {
   if (level > config_.level) {
     return;

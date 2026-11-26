@@ -40,5 +40,15 @@ TEST_F(LoggerTest, DebugMessageIsDroppedAtInfoLevel) {
   EXPECT_FALSE(sink_.hasLine());
 }
 
+TEST_F(LoggerTest, ApplyConfigRaisesLevelImmediately) {
+  logger_.debug("step timing");
+  ASSERT_FALSE(sink_.hasLine());
+
+  logger_.applyConfig(kDebugLevel);
+
+  logger_.debug("step timing");
+  EXPECT_TRUE(sink_.hasLine());
+}
+
 }  // namespace
 }  // namespace scanner
