@@ -34,7 +34,7 @@ class Button {
   uint32_t lastLevelChangeMs_ = 0;
   bool isPressed_ = false;
   bool isPressInProgress_ = false;
-  bool isPressLong_ = false;
+  bool isLongPressEmitted_ = false;
   bool isIgnoringBootContact_ = false;
   uint32_t pressStartMs_ = 0;
   ButtonEvent pendingEvent_ = ButtonEvent::NONE;
