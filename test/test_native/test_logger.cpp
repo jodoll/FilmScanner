@@ -34,5 +34,11 @@ TEST_F(LoggerTest, DebugMessageReachesSinkAtDebugLevel) {
   EXPECT_STREQ(sink_.lastMessage(), "step timing");
 }
 
+TEST_F(LoggerTest, DebugMessageIsDroppedAtInfoLevel) {
+  logger_.debug("step timing");
+
+  EXPECT_FALSE(sink_.hasLine());
+}
+
 }  // namespace
 }  // namespace scanner

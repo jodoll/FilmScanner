@@ -18,6 +18,8 @@ class Logger {
   void debug(const char* message);
 
  private:
+  void write(uint8_t level, const char* message);
+
   ILogSink& sink_;
   LogConfig config_;
 };
