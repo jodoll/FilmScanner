@@ -410,7 +410,9 @@ method. The `StatusLed` is driven separately by `main` with `state()`.
 - Owns `ButtonConfig` by value.
 - Takes the control input (`IInput&`).
 - `applyConfig` stores the `ButtonConfig` values; they apply to the next
-  update. `SET` is only allowed in `IDLE`, so no press is in progress.
+  update, whether or not a press is in progress. `pressStart` is not
+  re-anchored, so a smaller `longPressMs` can fire the long press earlier
+  within the current press.
 - Samples `IInput` each `update()`.
 - Active = `IInput::read()` returns true; polarity belongs to the HAL.
 - If the input is active at `begin()`, enter `IgnoreUntilRelease`: no press is

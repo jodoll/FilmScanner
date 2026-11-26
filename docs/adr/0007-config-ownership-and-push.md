@@ -67,8 +67,8 @@ change.
 
 `applyConfig` stores the values and may react immediately:
 
-- `NotchSensor` / `Button`: apply to the next update; `SET` is only allowed in
-  `IDLE`, so no press is in progress.
+- `NotchSensor` / `Button`: apply to the next update, whether or not an input
+  event is in progress.
 - `Camera`: applies to the next sequence, never the active one.
 - `IMotionController`: applies to the next move.
 - `ScannerController`: applies to the next seek, status check or frame.
