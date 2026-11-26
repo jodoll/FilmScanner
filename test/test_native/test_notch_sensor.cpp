@@ -70,5 +70,24 @@ TEST_F(NotchSensorTest, BounceShorterThanTheDebounceWindowEmitsNothing) {
   EXPECT_FALSE(notch_.consumeOpenEvent());
 }
 
+TEST_F(NotchSensorTest, OpenTransitionAfterDebounceEmitsOpenEvent) {
+  notch_.begin();
+
+  input_.setActive(true);
+  clock_.advance(kConfig.debounceMs);
+  notch_.update();
+  clock_.advance(kConfig.debounceMs);
+  notch_.update();
+  notch_.consumeClosedEvent();
+
+  input_.setActive(false);
+  clock_.advance(kConfig.debounceMs);
+  notch_.update();
+  clock_.advance(kConfig.debounceMs);
+  notch_.update();
+
+  EXPECT_TRUE(notch_.consumeOpenEvent());
+}
+
 }  // namespace
 }  // namespace scanner

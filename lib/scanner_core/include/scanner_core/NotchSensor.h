@@ -23,6 +23,7 @@ class NotchSensor {
   NotchConfig config_;
   IClock& clock_;
   bool pendingClosedEvent_ = false;
+  bool pendingOpenEvent_ = false;
   bool isClosed_ = false;
   bool lastLevelActive_ = false;
   uint32_t lastLevelChangeMs_ = 0;

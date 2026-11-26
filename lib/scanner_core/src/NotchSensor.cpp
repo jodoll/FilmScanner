@@ -13,10 +13,13 @@ void NotchSensor::update() {
   if (isLevelActive != lastLevelActive_) {
     lastLevelActive_ = isLevelActive;
     lastLevelChangeMs_ = now;
-  } else if ((now - lastLevelChangeMs_) >= config_.debounceMs &&
-             isLevelActive && !isClosed_) {
-    pendingClosedEvent_ = true;
-    isClosed_ = true;
+  } else if ((now - lastLevelChangeMs_) >= config_.debounceMs) {
+    if (isLevelActive && !isClosed_) {
+      pendingClosedEvent_ = true;
+      isClosed_ = true;
+    } else if (!isLevelActive && isClosed_) {
+      pendingOpenEvent_ = true;
+    }
   }
 }
 
@@ -28,6 +31,10 @@ bool NotchSensor::consumeClosedEvent() {
   return event;
 }
 
-bool NotchSensor::consumeOpenEvent() { return false; }
+bool NotchSensor::consumeOpenEvent() {
+  const bool event = pendingOpenEvent_;
+  pendingOpenEvent_ = false;
+  return event;
+}
 
 }  // namespace scanner
