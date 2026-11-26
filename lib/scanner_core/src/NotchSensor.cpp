@@ -9,18 +9,30 @@ void NotchSensor::begin() {}
 
 void NotchSensor::update() {
   const bool isLevelActive = input_.read();
-  const uint32_t now = clock_.nowMs();
+  updateStableLevel(isLevelActive, clock_.nowMs());
+}
+
+void NotchSensor::updateStableLevel(bool isLevelActive, uint32_t now) {
   if (isLevelActive != lastLevelActive_) {
     lastLevelActive_ = isLevelActive;
     lastLevelChangeMs_ = now;
-  } else if ((now - lastLevelChangeMs_) >= config_.debounceMs) {
-    if (isLevelActive && !isClosed_) {
-      pendingClosedEvent_ = true;
-      isClosed_ = true;
-    } else if (!isLevelActive && isClosed_) {
-      pendingOpenEvent_ = true;
-      isClosed_ = false;
-    }
+    return;
+  }
+  if (isLevelDebounced(now) && isLevelActive != isStableClosed_) {
+    applyStableLevelChange(isLevelActive);
+  }
+}
+
+bool NotchSensor::isLevelDebounced(uint32_t now) const {
+  return (now - lastLevelChangeMs_) >= config_.debounceMs;
+}
+
+void NotchSensor::applyStableLevelChange(bool isLevelActive) {
+  isStableClosed_ = isLevelActive;
+  if (isLevelActive) {
+    pendingClosedEvent_ = true;
+  } else {
+    pendingOpenEvent_ = true;
   }
 }
 

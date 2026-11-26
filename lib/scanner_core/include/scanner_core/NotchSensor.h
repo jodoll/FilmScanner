@@ -19,12 +19,16 @@ class NotchSensor {
   bool consumeOpenEvent();
 
  private:
+  void updateStableLevel(bool isLevelActive, uint32_t now);
+  bool isLevelDebounced(uint32_t now) const;
+  void applyStableLevelChange(bool isLevelActive);
+
   IInput& input_;
   NotchConfig config_;
   IClock& clock_;
   bool pendingClosedEvent_ = false;
   bool pendingOpenEvent_ = false;
-  bool isClosed_ = false;
+  bool isStableClosed_ = false;
   bool lastLevelActive_ = false;
   uint32_t lastLevelChangeMs_ = 0;
 };
