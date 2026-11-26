@@ -24,7 +24,10 @@ class Button {
   ButtonConfig config_;
   IClock& clock_;
   bool pressedOnLastUpdate_ = false;
+  bool rawActive_ = false;
+  bool debouncedActive_ = false;
   bool ignoreUntilRelease_ = false;
+  uint32_t rawChangedMs_ = 0;
   ButtonEvent pendingEvent_ = ButtonEvent::NONE;
 };
 
