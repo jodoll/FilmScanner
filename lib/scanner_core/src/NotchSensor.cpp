@@ -40,7 +40,11 @@ void NotchSensor::applyStableLevelChange(bool isLevelActive) {
   }
 }
 
-void NotchSensor::applyConfig(const NotchConfig& config) { config_ = config; }
+void NotchSensor::applyConfig(const NotchConfig& config) {
+  config_ = config;
+  lastLevelActive_ = input_.read();
+  lastLevelChangeMs_ = clock_.nowMs();
+}
 
 bool NotchSensor::consumeClosedEvent() {
   const bool event = pendingClosedEvent_;
