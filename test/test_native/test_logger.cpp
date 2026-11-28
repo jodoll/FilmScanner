@@ -12,6 +12,7 @@ namespace scanner {
 namespace {
 
 constexpr LogConfig kInfoLevel{2};  // docs/05 §6: the default level is INFO
+constexpr LogConfig kWarnLevel{1};
 constexpr LogConfig kDebugLevel{3};
 
 class LoggerTest : public ::testing::Test {
@@ -50,6 +51,16 @@ TEST_F(LoggerTest, InfoMessageReachesSinkWithLevelTwo) {
   ASSERT_TRUE(sink_.hasLine());
   EXPECT_EQ(sink_.lastLevel(), 2);
   EXPECT_STREQ(sink_.lastMessage(), "run started");
+}
+
+TEST_F(LoggerTest, WarnMessageReachesSinkWithLevelOne) {
+  Logger logger{sink_, kWarnLevel};
+
+  logger.warn("eeprom invalid, defaults loaded");
+
+  ASSERT_TRUE(sink_.hasLine());
+  EXPECT_EQ(sink_.lastLevel(), 1);
+  EXPECT_STREQ(sink_.lastMessage(), "eeprom invalid, defaults loaded");
 }
 
 TEST_F(LoggerTest, FormatArgumentsAreRenderedIntoMessage) {

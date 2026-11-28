@@ -19,6 +19,7 @@ class Logger {
   Logger(ILogSink& sink, const LogConfig& config);
 
   void error(const char* format, ...) __attribute__((format(printf, 2, 3)));
+  void warn(const char* format, ...) __attribute__((format(printf, 2, 3)));
   void debug(const char* format, ...) __attribute__((format(printf, 2, 3)));
   void info(const char* format, ...) __attribute__((format(printf, 2, 3)));
 

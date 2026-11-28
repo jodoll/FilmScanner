@@ -13,6 +13,13 @@ void Logger::error(const char* format, ...) {
   va_end(args);
 }
 
+void Logger::warn(const char* format, ...) {
+  va_list args;
+  va_start(args, format);
+  writeAt(static_cast<uint8_t>(LogLevel::WARN), format, args);
+  va_end(args);
+}
+
 void Logger::debug(const char* format, ...) {
   va_list args;
   va_start(args, format);
