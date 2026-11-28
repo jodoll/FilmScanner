@@ -78,5 +78,22 @@ TEST_F(LoggerTest, ApplyConfigRaisesLevelImmediately) {
   EXPECT_TRUE(sink_.hasLine());
 }
 
+class LoggerErrorVisibilityTest : public ::testing::TestWithParam<uint8_t> {
+ protected:
+  FakeLogSink sink_;
+  Logger logger_{sink_, LogConfig{GetParam()}};
+};
+
+TEST_P(LoggerErrorVisibilityTest, ErrorPassesAtEveryConfiguredLevel) {
+  logger_.error("run failed");
+
+  ASSERT_TRUE(sink_.hasLine());
+  EXPECT_EQ(sink_.lastLevel(), 0);
+  EXPECT_STREQ(sink_.lastMessage(), "run failed");
+}
+
+INSTANTIATE_TEST_SUITE_P(ConfiguredLevels, LoggerErrorVisibilityTest,
+                         ::testing::Values(0, 1, 2, 3));
+
 }  // namespace
 }  // namespace scanner
