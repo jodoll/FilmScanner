@@ -1,6 +1,7 @@
 #pragma once
 
 #include "scanner_core/ButtonConfig.h"
+#include "scanner_core/DebouncedLevel.h"
 #include "scanner_core/IClock.h"
 #include "scanner_core/IInput.h"
 #include "scanner_core/Types.h"
@@ -21,7 +22,7 @@ class Button {
 
  private:
   void updatePressedState(bool isLevelActive, uint32_t now);
-  bool isLevelDebounced(uint32_t now) const;
+  bool isPressed() const;
   bool isLongPressDue(uint32_t now) const;
   void exitIgnoreIfReleased(bool isLevelActive, uint32_t now);
   void emitLongPressIfPressedLongEnough(uint32_t now);
@@ -30,9 +31,7 @@ class Button {
   IInput& input_;
   ButtonConfig config_;
   IClock& clock_;
-  bool lastLevelActive_ = false;
-  uint32_t lastLevelChangeMs_ = 0;
-  bool isPressed_ = false;
+  DebouncedLevel level_;
   bool isPressInProgress_ = false;
   bool isLongPressEmitted_ = false;
   bool isIgnoringBootContact_ = false;

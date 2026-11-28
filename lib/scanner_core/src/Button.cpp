@@ -5,6 +5,7 @@ namespace scanner {
 Button::Button(IInput& input, const ButtonConfig& config, IClock& clock)
     : input_(input), config_(config), clock_(clock) {}
 
+// Does not adopt the level: a contact held at boot must not look like a press.
 void Button::begin() { isIgnoringBootContact_ = input_.read(); }
 
 void Button::update() {
@@ -22,23 +23,16 @@ void Button::update() {
 }
 
 void Button::updatePressedState(bool isLevelActive, uint32_t now) {
-  if (isLevelActive != lastLevelActive_) {
-    lastLevelActive_ = isLevelActive;
-    lastLevelChangeMs_ = now;
-  } else if (isLevelDebounced(now)) {
-    if (isLevelActive && !isPressed_) {
-      pressStartMs_ = now;
-    }
-    isPressed_ = isLevelActive;
+  if (level_.detectEdge(isLevelActive, now, config_.debounceMs) ==
+      DebouncedLevel::Edge::BECAME_ACTIVE) {
+    pressStartMs_ = now;
   }
 }
 
-bool Button::isLevelDebounced(uint32_t now) const {
-  return (now - lastLevelChangeMs_) >= config_.debounceMs;
-}
+bool Button::isPressed() const { return level_.stable(); }
 
 void Button::emitLongPressIfPressedLongEnough(uint32_t now) {
-  if (isPressed_ && !isLongPressEmitted_ && isLongPressDue(now)) {
+  if (isPressed() && !isLongPressEmitted_ && isLongPressDue(now)) {
     pendingEvent_ = ButtonEvent::LONG_PRESS;
     isLongPressEmitted_ = true;
   }
@@ -49,14 +43,14 @@ bool Button::isLongPressDue(uint32_t now) const {
 }
 
 void Button::exitIgnoreIfReleased(bool isLevelActive, uint32_t now) {
-  if (!isLevelActive && isLevelDebounced(now)) {
+  if (!isLevelActive && level_.rawHasHeldFor(now, config_.debounceMs)) {
     isIgnoringBootContact_ = false;
   }
 }
 
 void Button::endPressIfReleased() {
   const bool wasPressInProgress = isPressInProgress_;
-  isPressInProgress_ = isPressed_;
+  isPressInProgress_ = isPressed();
   if (!wasPressInProgress || isPressInProgress_) {
     return;
   }

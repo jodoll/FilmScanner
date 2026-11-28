@@ -5,11 +5,7 @@ namespace scanner {
 NotchSensor::NotchSensor(IInput& input, const NotchConfig& config, IClock& clock)
     : input_(input), config_(config), clock_(clock) {}
 
-void NotchSensor::begin() {
-  const bool isLevelActive = input_.read();
-  lastLevelActive_ = isLevelActive;
-  isStableClosed_ = isLevelActive;
-}
+void NotchSensor::begin() { level_.begin(input_.read(), clock_.nowMs()); }
 
 void NotchSensor::update() {
   const bool isLevelActive = input_.read();
@@ -17,33 +13,18 @@ void NotchSensor::update() {
 }
 
 void NotchSensor::updateStableLevel(bool isLevelActive, uint32_t now) {
-  if (isLevelActive != lastLevelActive_) {
-    lastLevelActive_ = isLevelActive;
-    lastLevelChangeMs_ = now;
-    return;
-  }
-  if (isLevelDebounced(now) && isLevelActive != isStableClosed_) {
-    applyStableLevelChange(isLevelActive);
-  }
-}
-
-bool NotchSensor::isLevelDebounced(uint32_t now) const {
-  return (now - lastLevelChangeMs_) >= config_.debounceMs;
-}
-
-void NotchSensor::applyStableLevelChange(bool isLevelActive) {
-  isStableClosed_ = isLevelActive;
-  if (isLevelActive) {
+  const DebouncedLevel::Edge edge =
+      level_.detectEdge(isLevelActive, now, config_.debounceMs);
+  if (edge == DebouncedLevel::Edge::BECAME_ACTIVE) {
     pendingClosedEvent_ = true;
-  } else {
+  } else if (edge == DebouncedLevel::Edge::BECAME_INACTIVE) {
     pendingOpenEvent_ = true;
   }
 }
 
 void NotchSensor::applyConfig(const NotchConfig& config) {
   config_ = config;
-  lastLevelActive_ = input_.read();
-  lastLevelChangeMs_ = clock_.nowMs();
+  level_.restartWindow(input_.read(), clock_.nowMs());
 }
 
 bool NotchSensor::consumeClosedEvent() {
