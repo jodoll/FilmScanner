@@ -1,5 +1,7 @@
 #include <gtest/gtest.h>
 
+#include <inttypes.h>
+
 #include "fakes/FakeLogSink.h"
 #include "scanner_core/LogConfig.h"
 #include "scanner_core/Logger.h"
@@ -46,6 +48,13 @@ TEST_F(LoggerTest, InfoMessageReachesSinkWithLevelTwo) {
   ASSERT_TRUE(sink_.hasLine());
   EXPECT_EQ(sink_.lastLevel(), 2);
   EXPECT_STREQ(sink_.lastMessage(), "run started");
+}
+
+TEST_F(LoggerTest, FormatArgumentsAreRenderedIntoMessage) {
+  logger_.info("pos=%" PRId32 " of=%" PRIu32, static_cast<int32_t>(-42), 7u);
+
+  ASSERT_TRUE(sink_.hasLine());
+  EXPECT_STREQ(sink_.lastMessage(), "pos=-42 of=7");
 }
 
 TEST_F(LoggerTest, ApplyConfigRaisesLevelImmediately) {
