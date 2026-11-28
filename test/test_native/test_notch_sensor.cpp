@@ -138,5 +138,17 @@ TEST_F(NotchSensorTest, ClosedEventFiresAgainAfterTheNotchOpens) {
   EXPECT_TRUE(notch_.consumeClosedEvent());
 }
 
+TEST_F(NotchSensorTest, NotchClosedAtBootEmitsNoClosedEvent) {
+  input_.setActive(true);
+  notch_.begin();
+
+  clock_.advance(kConfig.debounceMs);
+  notch_.update();
+  clock_.advance(kConfig.debounceMs);
+  notch_.update();
+
+  EXPECT_FALSE(notch_.consumeClosedEvent());
+}
+
 }  // namespace
 }  // namespace scanner
