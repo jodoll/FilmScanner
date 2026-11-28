@@ -1,6 +1,8 @@
 #include <gtest/gtest.h>
 
+#include <cstring>
 #include <inttypes.h>
+#include <string>
 
 #include "fakes/FakeLogSink.h"
 #include "scanner_core/LogConfig.h"
@@ -55,6 +57,15 @@ TEST_F(LoggerTest, FormatArgumentsAreRenderedIntoMessage) {
 
   ASSERT_TRUE(sink_.hasLine());
   EXPECT_STREQ(sink_.lastMessage(), "pos=-42 of=7");
+}
+
+TEST_F(LoggerTest, OversizedMessageIsTruncatedToLineBuffer) {
+  const std::string oversized(120, 'x');
+
+  logger_.info("%s", oversized.c_str());
+
+  ASSERT_TRUE(sink_.hasLine());
+  EXPECT_EQ(strlen(sink_.lastMessage()), Logger::kLineBufferSize - 1u);
 }
 
 TEST_F(LoggerTest, ApplyConfigRaisesLevelImmediately) {
