@@ -5,7 +5,11 @@ namespace scanner {
 NotchSensor::NotchSensor(IInput& input, const NotchConfig& config, IClock& clock)
     : input_(input), config_(config), clock_(clock) {}
 
-void NotchSensor::begin() { isStableClosed_ = input_.read(); }
+void NotchSensor::begin() {
+  const bool isLevelActive = input_.read();
+  lastLevelActive_ = isLevelActive;
+  isStableClosed_ = isLevelActive;
+}
 
 void NotchSensor::update() {
   const bool isLevelActive = input_.read();
