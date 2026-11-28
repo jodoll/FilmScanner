@@ -40,6 +40,14 @@ TEST_F(LoggerTest, DebugMessageIsDroppedAtInfoLevel) {
   EXPECT_FALSE(sink_.hasLine());
 }
 
+TEST_F(LoggerTest, InfoMessageReachesSinkWithLevelTwo) {
+  logger_.info("run started");
+
+  ASSERT_TRUE(sink_.hasLine());
+  EXPECT_EQ(sink_.lastLevel(), 2);
+  EXPECT_STREQ(sink_.lastMessage(), "run started");
+}
+
 TEST_F(LoggerTest, ApplyConfigRaisesLevelImmediately) {
   logger_.debug("step timing");
   ASSERT_FALSE(sink_.hasLine());

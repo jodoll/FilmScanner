@@ -12,6 +12,10 @@ void Logger::debug(const char* message) {
   write(static_cast<uint8_t>(LogLevel::DEBUG), message);
 }
 
+void Logger::info(const char* message) {
+  write(static_cast<uint8_t>(LogLevel::INFO), message);
+}
+
 void Logger::applyConfig(const LogConfig& config) {
   config_ = config;
 }

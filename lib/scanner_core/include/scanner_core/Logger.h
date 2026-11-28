@@ -16,6 +16,7 @@ class Logger {
 
   void error(const char* message);
   void debug(const char* message);
+  void info(const char* message);
 
   void applyConfig(const LogConfig& config);
 
