@@ -159,5 +159,16 @@ TEST_F(CameraTest, AbortedShutterHoldsThePulseAndReportsNoPhoto) {
   EXPECT_FALSE(camera_.consumeDone());
 }
 
+TEST_F(CameraTest, AbortDuringPostEndsTheSequenceImmediately) {
+  camera_.start(0);
+  camera_.tick(kConfig.settleMs);
+  camera_.tick(kConfig.settleMs + kConfig.focusMs);
+  camera_.tick(kConfig.settleMs + kConfig.focusMs + kConfig.shutterMs);
+
+  camera_.abort();
+
+  EXPECT_EQ(camera_.phase(), CameraPhase::DONE);
+}
+
 }  // namespace
 }  // namespace scanner

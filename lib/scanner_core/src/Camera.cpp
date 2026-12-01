@@ -50,6 +50,8 @@ void Camera::abort() {
     phase_ = CameraPhase::DONE;
   } else if (phase_ == CameraPhase::SHUTTER) {
     isPulseAborted_ = true;
+  } else if (phase_ == CameraPhase::POST) {
+    phase_ = CameraPhase::DONE;
   }
 }
 
