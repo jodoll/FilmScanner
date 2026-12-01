@@ -170,5 +170,18 @@ TEST_F(CameraTest, AbortDuringPostEndsTheSequenceImmediately) {
   EXPECT_EQ(camera_.phase(), CameraPhase::DONE);
 }
 
+TEST_F(CameraTest, AbortAfterCompletionKeepsThePendingPhoto) {
+  camera_.start(0);
+  camera_.tick(kConfig.settleMs);
+  camera_.tick(kConfig.settleMs + kConfig.focusMs);
+  camera_.tick(kConfig.settleMs + kConfig.focusMs + kConfig.shutterMs);
+  camera_.tick(kConfig.settleMs + kConfig.focusMs + kConfig.shutterMs +
+               kConfig.postShotMs);
+
+  camera_.abort();
+
+  EXPECT_TRUE(camera_.consumeDone());
+}
+
 }  // namespace
 }  // namespace scanner
