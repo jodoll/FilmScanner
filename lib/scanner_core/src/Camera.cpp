@@ -5,6 +5,16 @@ namespace scanner {
 Camera::Camera(IOutput& focus, IOutput& shutter, const CameraConfig& config)
     : focus_(focus), shutter_(shutter), config_(config) {}
 
-void Camera::start(uint32_t) { phase_ = CameraPhase::SETTLE; }
+void Camera::start(uint32_t now) {
+  phase_ = CameraPhase::SETTLE;
+  deadlineMs_ = now + config_.settleMs;
+}
+
+void Camera::tick(uint32_t now) {
+  if (phase_ == CameraPhase::SETTLE && now >= deadlineMs_) {
+    focus_.write(true);
+    phase_ = CameraPhase::FOCUS;
+  }
+}
 
 }  // namespace scanner

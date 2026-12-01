@@ -13,6 +13,7 @@ class Camera {
   Camera(IOutput& focus, IOutput& shutter, const CameraConfig& config);
 
   void start(uint32_t now);
+  void tick(uint32_t now);
 
   CameraPhase phase() const { return phase_; }
 
@@ -21,6 +22,7 @@ class Camera {
   IOutput& shutter_;
   CameraConfig config_;
   CameraPhase phase_ = CameraPhase::IDLE;
+  uint32_t deadlineMs_ = 0;
 };
 
 }  // namespace scanner
