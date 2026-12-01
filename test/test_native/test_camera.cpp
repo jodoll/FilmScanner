@@ -121,5 +121,16 @@ TEST_F(CameraTest, AbortDuringFocusReleasesTheOutputsWithoutFiring) {
   EXPECT_FALSE(camera_.consumeDone());
 }
 
+TEST_F(CameraTest, AbortDuringSettleLeavesNoPhotoToConsume) {
+  camera_.start(0);
+
+  camera_.abort();
+
+  EXPECT_EQ(camera_.phase(), CameraPhase::DONE);
+  EXPECT_FALSE(focus_.isActive());
+  EXPECT_FALSE(shutter_.isActive());
+  EXPECT_FALSE(camera_.consumeDone());
+}
+
 }  // namespace
 }  // namespace scanner
