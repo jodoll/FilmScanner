@@ -70,5 +70,14 @@ TEST_F(CameraTest, PostShotDeadlineCompletesTheSequenceAndReportsItOnce) {
   EXPECT_FALSE(camera_.consumeDone());
 }
 
+TEST_F(CameraTest, LateTickDoesNotShortenTheFocusWindow) {
+  camera_.start(0);
+  camera_.tick(kConfig.settleMs + 5);
+
+  camera_.tick(kConfig.settleMs + kConfig.focusMs);
+
+  EXPECT_EQ(camera_.phase(), CameraPhase::FOCUS);
+}
+
 }  // namespace
 }  // namespace scanner
