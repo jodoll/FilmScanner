@@ -26,6 +26,7 @@ class Camera {
   CameraPhase phase_ = CameraPhase::IDLE;
   uint32_t deadlineMs_ = 0;
   bool isDonePending_ = false;
+  bool isPulseAborted_ = false;
 };
 
 }  // namespace scanner

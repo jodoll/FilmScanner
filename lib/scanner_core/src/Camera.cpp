@@ -31,8 +31,12 @@ void Camera::tick(uint32_t now) {
   } else if (phase_ == CameraPhase::SHUTTER && hasReached(now, deadlineMs_)) {
     focus_.write(false);
     shutter_.write(false);
-    phase_ = CameraPhase::POST;
-    deadlineMs_ = now + config_.postShotMs;
+    if (isPulseAborted_) {
+      phase_ = CameraPhase::DONE;
+    } else {
+      phase_ = CameraPhase::POST;
+      deadlineMs_ = now + config_.postShotMs;
+    }
   } else if (phase_ == CameraPhase::POST && hasReached(now, deadlineMs_)) {
     phase_ = CameraPhase::DONE;
     isDonePending_ = true;
@@ -44,6 +48,8 @@ void Camera::abort() {
     focus_.write(false);
     shutter_.write(false);
     phase_ = CameraPhase::DONE;
+  } else if (phase_ == CameraPhase::SHUTTER) {
+    isPulseAborted_ = true;
   }
 }
 
