@@ -46,15 +46,16 @@ void Camera::tick(uint32_t now) {
 }
 
 void Camera::abort() {
-  if (phase_ == CameraPhase::SETTLE || phase_ == CameraPhase::FOCUS) {
-    focus_.write(false);
-    shutter_.write(false);
-    phase_ = CameraPhase::DONE;
-  } else if (phase_ == CameraPhase::SHUTTER) {
-    isPulseAborted_ = true;
-  } else if (phase_ == CameraPhase::POST) {
-    phase_ = CameraPhase::DONE;
+  if (phase_ == CameraPhase::IDLE || phase_ == CameraPhase::DONE) {
+    return;
   }
+  if (phase_ == CameraPhase::SHUTTER) {
+    isPulseAborted_ = true;  // the pulse still ends at its own deadline
+    return;
+  }
+  focus_.write(false);
+  shutter_.write(false);
+  phase_ = CameraPhase::DONE;
 }
 
 bool Camera::consumeDone() {
