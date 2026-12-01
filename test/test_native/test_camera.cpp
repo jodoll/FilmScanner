@@ -203,5 +203,22 @@ TEST_F(CameraTest, StartingANewSequenceClearsAnUnconsumedDone) {
   EXPECT_FALSE(camera_.consumeDone());
 }
 
+TEST_F(CameraTest, StartingANewSequenceForgetsAnAbortedPulse) {
+  camera_.start(0);
+  camera_.tick(kConfig.settleMs);
+  camera_.tick(kConfig.settleMs + kConfig.focusMs);
+  camera_.abort();
+  camera_.tick(kConfig.settleMs + kConfig.focusMs + kConfig.shutterMs);
+
+  const uint32_t nextStart =
+      kConfig.settleMs + kConfig.focusMs + kConfig.shutterMs;
+  camera_.start(nextStart);
+  camera_.tick(nextStart + kConfig.settleMs);
+  camera_.tick(nextStart + kConfig.settleMs + kConfig.focusMs);
+  camera_.tick(nextStart + kConfig.settleMs + kConfig.focusMs + kConfig.shutterMs);
+
+  EXPECT_EQ(camera_.phase(), CameraPhase::POST);
+}
+
 }  // namespace
 }  // namespace scanner

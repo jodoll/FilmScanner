@@ -18,6 +18,7 @@ void Camera::start(uint32_t now) {
   phase_ = CameraPhase::SETTLE;
   deadlineMs_ = now + config_.settleMs;
   isDonePending_ = false;
+  isPulseAborted_ = false;
 }
 
 void Camera::tick(uint32_t now) {
