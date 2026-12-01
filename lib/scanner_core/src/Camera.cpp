@@ -2,6 +2,15 @@
 
 namespace scanner {
 
+namespace {
+
+// docs/03-architecture.md §8: deadline comparisons must survive the wrap.
+bool hasReached(uint32_t now, uint32_t deadline) {
+  return static_cast<int32_t>(now - deadline) >= 0;
+}
+
+}  // namespace
+
 Camera::Camera(IOutput& focus, IOutput& shutter, const CameraConfig& config)
     : focus_(focus), shutter_(shutter), config_(config) {}
 
@@ -11,20 +20,20 @@ void Camera::start(uint32_t now) {
 }
 
 void Camera::tick(uint32_t now) {
-  if (phase_ == CameraPhase::SETTLE && now >= deadlineMs_) {
+  if (phase_ == CameraPhase::SETTLE && hasReached(now, deadlineMs_)) {
     focus_.write(true);
     phase_ = CameraPhase::FOCUS;
     deadlineMs_ = now + config_.focusMs;
-  } else if (phase_ == CameraPhase::FOCUS && now >= deadlineMs_) {
+  } else if (phase_ == CameraPhase::FOCUS && hasReached(now, deadlineMs_)) {
     shutter_.write(true);
     phase_ = CameraPhase::SHUTTER;
     deadlineMs_ = now + config_.shutterMs;
-  } else if (phase_ == CameraPhase::SHUTTER && now >= deadlineMs_) {
+  } else if (phase_ == CameraPhase::SHUTTER && hasReached(now, deadlineMs_)) {
     focus_.write(false);
     shutter_.write(false);
     phase_ = CameraPhase::POST;
     deadlineMs_ = now + config_.postShotMs;
-  } else if (phase_ == CameraPhase::POST && now >= deadlineMs_) {
+  } else if (phase_ == CameraPhase::POST && hasReached(now, deadlineMs_)) {
     phase_ = CameraPhase::DONE;
     isDonePending_ = true;
   }

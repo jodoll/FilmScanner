@@ -101,5 +101,13 @@ TEST_F(CameraTest, PostShotDelayIsMeasuredFromTheShutterEnd) {
   EXPECT_EQ(camera_.phase(), CameraPhase::POST);
 }
 
+TEST_F(CameraTest, ReachesTheSettleDeadlineAcrossTheMillisRollover) {
+  camera_.start(0xFFFFFF00u);
+
+  camera_.tick(0x10);
+
+  EXPECT_EQ(camera_.phase(), CameraPhase::FOCUS);
+}
+
 }  // namespace
 }  // namespace scanner
