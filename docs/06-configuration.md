@@ -22,10 +22,10 @@ All values are changeable over the serial protocol and persisted in EEPROM with
 | `longPressMs` | uint16 | ms | `2000` | `500..10000` | Pushed; applies to the next `update()` |
 | `notchTimeoutMs` | uint16 | ms | `15000` | `1000..60000` | Pushed; next seek |
 | `maxSeekSteps` | uint32 | µsteps | `0` | `0..1000000` | Pushed; next seek |
-| `settleMs` | uint16 | ms | `200` | `0..5000` | Pushed; next camera sequence |
-| `focusMs` | uint16 | ms | `300` | `0..5000` | Pushed; next camera sequence |
-| `shutterMs` | uint16 | ms | `150` | `10..2000` | Pushed; next camera sequence |
-| `postShotMs` | uint16 | ms | `300` | `0..5000` | Pushed; next camera sequence |
+| `settleMs` | uint16 | ms | `200` | `0..5000` | Pushed |
+| `focusMs` | uint16 | ms | `300` | `0..5000` | Pushed |
+| `shutterMs` | uint16 | ms | `150` | `10..2000` | Pushed |
+| `postShotMs` | uint16 | ms | `300` | `0..5000` | Pushed |
 | `logLevel` | uint8 | — | `2` | `0..3` | Immediately pushed to the logger |
 | `statusPeriodMs` | uint16 | ms | `0` | `0..60000` | Pushed; next `tick()` |
 
@@ -171,7 +171,7 @@ consumer defines its slice, owns a copy of the applied values, and exposes
 |---|---|---|---|
 | `NotchConfig` | `NotchSensor` | `notchDebounceMs` | restart the debounce window |
 | `ButtonConfig` | `Button` | `buttonDebounceMs`, `longPressMs` | next `update()` |
-| `CameraConfig` | `Camera` | `settleMs`, `focusMs`, `shutterMs`, `postShotMs` | next sequence |
+| `CameraConfig` | `Camera` | `settleMs`, `focusMs`, `shutterMs`, `postShotMs` | stores the values |
 | `MotionConfig` | `IMotionController` (`StepperMotionController`) | `seekSpeed`, `acceleration`, `jogSpeed`, `offsetSteps`, `maxSeekSteps` | next move |
 | `RunConfig` | `ScannerController` | `notchTimeoutMs`, `statusPeriodMs` | next seek / status check |
 | `DriverConfig` | `ITmcDriver` | `microsteps`, `runCurrentMa`, `holdCurrentPercent`, `stealthChop` | rewrite the registers immediately |

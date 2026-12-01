@@ -428,19 +428,24 @@ method. The `StatusLed` is driven separately by `main` with `state()`.
 
 - Owns `CameraConfig` by value.
 - Takes the focus and shutter outputs (`IOutput&` each).
-- `applyConfig` stores the `CameraConfig` timings for the next sequence;
-  it never changes the active one.
+- `applyConfig` stores the `CameraConfig` timings.
 - Owns `CameraPhase`.
-- `start(now)`: phase `SETTLE`, deadline `now + settleMs`.
-- `SETTLE` done → `FOCUS`, focus output HIGH, deadline `+focusMs`.
-- `FOCUS` done → `SHUTTER`, shutter HIGH, deadline `+shutterMs`.
-- `SHUTTER` done → shutter LOW, focus LOW, `POST`, deadline `+postShotMs`.
+- `start(now)`: phase `SETTLE`, deadline `now + settleMs`. It begins a new
+  sequence: any pending done is cleared and any abort is forgotten.
+- `SETTLE` done → `FOCUS`, focus output HIGH, deadline `now + focusMs`.
+- `FOCUS` done → `SHUTTER`, shutter HIGH, deadline `now + shutterMs`.
+- `SHUTTER` done → shutter LOW, focus LOW, `POST`, deadline `now + postShotMs`.
+- Every phase lasts **at least** its configured time, measured from the moment the
+  phase starts (for `FOCUS` and `SHUTTER`, from the output going HIGH). A late
+  `tick` may end a phase late, never early: the camera needs `focusMs` and
+  `shutterMs` to work, and a shortened focus or pulse ruins the photo. `settleMs`
+  and `postShotMs` follow the same rule.
 - `POST` done → `DONE`; `consumeDone()` returns true once.
 - `abort()`:
   - `IDLE`/`DONE`: no-op.
   - `SETTLE`/`FOCUS`: outputs LOW, phase `DONE` (no photo).
-  - `SHUTTER`: keep the pulse until the original shutter deadline, then outputs
-    LOW and `DONE` (no post delay).
+  - `SHUTTER`: keep the pulse until the deadline set when it started, then
+    outputs LOW and `DONE` (no post delay).
   - `POST`: outputs LOW, `DONE`.
 - `tick(now)` must be called every loop, even in `IDLE`, so an abort can finish.
 
