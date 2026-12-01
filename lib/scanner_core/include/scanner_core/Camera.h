@@ -20,6 +20,11 @@ class Camera {
   bool consumeDone();
 
  private:
+  void beginFocus(uint32_t now);
+  void beginShutterPulse(uint32_t now);
+  void endShutterPulse(uint32_t now);
+  void completeSequence();
+
   IOutput& focus_;
   IOutput& shutter_;
   CameraConfig config_;

@@ -22,27 +22,54 @@ void Camera::start(uint32_t now) {
 }
 
 void Camera::tick(uint32_t now) {
-  if (phase_ == CameraPhase::SETTLE && hasReached(now, deadlineMs_)) {
-    focus_.write(true);
-    phase_ = CameraPhase::FOCUS;
-    deadlineMs_ = now + config_.focusMs;
-  } else if (phase_ == CameraPhase::FOCUS && hasReached(now, deadlineMs_)) {
-    shutter_.write(true);
-    phase_ = CameraPhase::SHUTTER;
-    deadlineMs_ = now + config_.shutterMs;
-  } else if (phase_ == CameraPhase::SHUTTER && hasReached(now, deadlineMs_)) {
-    focus_.write(false);
-    shutter_.write(false);
-    if (isPulseAborted_) {
-      phase_ = CameraPhase::DONE;
-    } else {
-      phase_ = CameraPhase::POST;
-      deadlineMs_ = now + config_.postShotMs;
-    }
-  } else if (phase_ == CameraPhase::POST && hasReached(now, deadlineMs_)) {
-    phase_ = CameraPhase::DONE;
-    isDonePending_ = true;
+  if (!hasReached(now, deadlineMs_)) {
+    return;
   }
+  switch (phase_) {
+    case CameraPhase::SETTLE:
+      beginFocus(now);
+      break;
+    case CameraPhase::FOCUS:
+      beginShutterPulse(now);
+      break;
+    case CameraPhase::SHUTTER:
+      endShutterPulse(now);
+      break;
+    case CameraPhase::POST:
+      completeSequence();
+      break;
+    case CameraPhase::IDLE:
+    case CameraPhase::DONE:
+      break;
+  }
+}
+
+void Camera::beginFocus(uint32_t now) {
+  focus_.write(true);
+  phase_ = CameraPhase::FOCUS;
+  deadlineMs_ = now + config_.focusMs;
+}
+
+void Camera::beginShutterPulse(uint32_t now) {
+  shutter_.write(true);
+  phase_ = CameraPhase::SHUTTER;
+  deadlineMs_ = now + config_.shutterMs;
+}
+
+void Camera::endShutterPulse(uint32_t now) {
+  focus_.write(false);
+  shutter_.write(false);
+  if (isPulseAborted_) {
+    phase_ = CameraPhase::DONE;
+    return;
+  }
+  phase_ = CameraPhase::POST;
+  deadlineMs_ = now + config_.postShotMs;
+}
+
+void Camera::completeSequence() {
+  phase_ = CameraPhase::DONE;
+  isDonePending_ = true;
 }
 
 void Camera::abort() {
