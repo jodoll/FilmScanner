@@ -428,8 +428,7 @@ method. The `StatusLed` is driven separately by `main` with `state()`.
 
 - Owns `CameraConfig` by value.
 - Takes the focus and shutter outputs (`IOutput&` each).
-- `applyConfig` stores the `CameraConfig` timings for the next sequence;
-  it never changes the active one.
+- `applyConfig` stores the `CameraConfig` timings.
 - Owns `CameraPhase`.
 - `start(now)`: phase `SETTLE`, deadline `now + settleMs`. It begins a new
   sequence: any pending done is cleared and any abort is forgotten.

@@ -69,7 +69,7 @@ change.
 
 - `NotchSensor` / `Button`: apply to the next update, whether or not an input
   event is in progress.
-- `Camera`: applies to the next sequence, never the active one.
+- `Camera`: stores the values.
 - `IMotionController`: applies to the next move.
 - `ScannerController`: applies to the next seek, status check or frame.
 - `ITmcDriver`: rewrites the driver registers immediately.

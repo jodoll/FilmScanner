@@ -220,5 +220,18 @@ TEST_F(CameraTest, StartingANewSequenceForgetsAnAbortedPulse) {
   EXPECT_EQ(camera_.phase(), CameraPhase::POST);
 }
 
+TEST_F(CameraTest, ApplyConfigWhileFocusedChangesTheShutterPulse) {
+  camera_.start(0);
+  camera_.tick(kConfig.settleMs);
+
+  constexpr CameraConfig kLongerShutter{100, 50, 200, 200};
+  camera_.applyConfig(kLongerShutter);
+
+  camera_.tick(kConfig.settleMs + kConfig.focusMs);
+  camera_.tick(kConfig.settleMs + kConfig.focusMs + kConfig.shutterMs);
+
+  EXPECT_EQ(camera_.phase(), CameraPhase::SHUTTER);
+}
+
 }  // namespace
 }  // namespace scanner

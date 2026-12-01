@@ -85,6 +85,8 @@ void Camera::abort() {
   phase_ = CameraPhase::DONE;
 }
 
+void Camera::applyConfig(const CameraConfig& config) { config_ = config; }
+
 bool Camera::consumeDone() {
   const bool isDone = isDonePending_;
   isDonePending_ = false;
