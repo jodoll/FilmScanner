@@ -89,5 +89,17 @@ TEST_F(CameraTest, LateTickDoesNotShortenTheShutterPulse) {
   EXPECT_EQ(camera_.phase(), CameraPhase::SHUTTER);
 }
 
+TEST_F(CameraTest, PostShotDelayIsMeasuredFromTheShutterEnd) {
+  camera_.start(0);
+  camera_.tick(kConfig.settleMs);
+  camera_.tick(kConfig.settleMs + kConfig.focusMs);
+  camera_.tick(kConfig.settleMs + kConfig.focusMs + kConfig.shutterMs + 5);
+
+  camera_.tick(kConfig.settleMs + kConfig.focusMs + kConfig.shutterMs + 5 +
+               kConfig.postShotMs - 1);
+
+  EXPECT_EQ(camera_.phase(), CameraPhase::POST);
+}
+
 }  // namespace
 }  // namespace scanner

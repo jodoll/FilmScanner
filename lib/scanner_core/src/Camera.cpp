@@ -23,7 +23,7 @@ void Camera::tick(uint32_t now) {
     focus_.write(false);
     shutter_.write(false);
     phase_ = CameraPhase::POST;
-    deadlineMs_ += config_.postShotMs;
+    deadlineMs_ = now + config_.postShotMs;
   } else if (phase_ == CameraPhase::POST && now >= deadlineMs_) {
     phase_ = CameraPhase::DONE;
     isDonePending_ = true;
