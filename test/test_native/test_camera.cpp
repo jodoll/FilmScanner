@@ -79,5 +79,15 @@ TEST_F(CameraTest, LateTickDoesNotShortenTheFocusWindow) {
   EXPECT_EQ(camera_.phase(), CameraPhase::FOCUS);
 }
 
+TEST_F(CameraTest, LateTickDoesNotShortenTheShutterPulse) {
+  camera_.start(0);
+  camera_.tick(kConfig.settleMs);
+  camera_.tick(kConfig.settleMs + kConfig.focusMs + 5);
+
+  camera_.tick(kConfig.settleMs + kConfig.focusMs + 5 + kConfig.shutterMs - 1);
+
+  EXPECT_EQ(camera_.phase(), CameraPhase::SHUTTER);
+}
+
 }  // namespace
 }  // namespace scanner
