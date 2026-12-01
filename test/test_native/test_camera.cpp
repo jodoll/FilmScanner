@@ -183,5 +183,11 @@ TEST_F(CameraTest, AbortAfterCompletionKeepsThePendingPhoto) {
   EXPECT_TRUE(camera_.consumeDone());
 }
 
+TEST_F(CameraTest, AbortWhileIdleLeavesTheCameraIdle) {
+  camera_.abort();
+
+  EXPECT_EQ(camera_.phase(), CameraPhase::IDLE);
+}
+
 }  // namespace
 }  // namespace scanner
