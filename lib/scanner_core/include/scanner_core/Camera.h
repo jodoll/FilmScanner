@@ -16,6 +16,7 @@ class Camera {
   void tick(uint32_t now);
 
   CameraPhase phase() const { return phase_; }
+  bool consumeDone();
 
  private:
   IOutput& focus_;
@@ -23,6 +24,7 @@ class Camera {
   CameraConfig config_;
   CameraPhase phase_ = CameraPhase::IDLE;
   uint32_t deadlineMs_ = 0;
+  bool isDonePending_ = false;
 };
 
 }  // namespace scanner

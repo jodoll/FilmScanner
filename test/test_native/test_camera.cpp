@@ -56,5 +56,19 @@ TEST_F(CameraTest, ShutterDeadlineReleasesBothOutputsAndEntersPost) {
   EXPECT_FALSE(shutter_.isActive());
 }
 
+TEST_F(CameraTest, PostShotDeadlineCompletesTheSequenceAndReportsItOnce) {
+  camera_.start(0);
+  camera_.tick(kConfig.settleMs);
+  camera_.tick(kConfig.settleMs + kConfig.focusMs);
+  camera_.tick(kConfig.settleMs + kConfig.focusMs + kConfig.shutterMs);
+
+  camera_.tick(kConfig.settleMs + kConfig.focusMs + kConfig.shutterMs +
+               kConfig.postShotMs);
+
+  EXPECT_EQ(camera_.phase(), CameraPhase::DONE);
+  EXPECT_TRUE(camera_.consumeDone());
+  EXPECT_FALSE(camera_.consumeDone());
+}
+
 }  // namespace
 }  // namespace scanner
