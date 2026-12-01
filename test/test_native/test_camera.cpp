@@ -189,5 +189,19 @@ TEST_F(CameraTest, AbortWhileIdleLeavesTheCameraIdle) {
   EXPECT_EQ(camera_.phase(), CameraPhase::IDLE);
 }
 
+TEST_F(CameraTest, StartingANewSequenceClearsAnUnconsumedDone) {
+  camera_.start(0);
+  camera_.tick(kConfig.settleMs);
+  camera_.tick(kConfig.settleMs + kConfig.focusMs);
+  camera_.tick(kConfig.settleMs + kConfig.focusMs + kConfig.shutterMs);
+  camera_.tick(kConfig.settleMs + kConfig.focusMs + kConfig.shutterMs +
+               kConfig.postShotMs);
+
+  camera_.start(kConfig.settleMs + kConfig.focusMs + kConfig.shutterMs +
+                kConfig.postShotMs);
+
+  EXPECT_FALSE(camera_.consumeDone());
+}
+
 }  // namespace
 }  // namespace scanner

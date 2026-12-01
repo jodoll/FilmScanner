@@ -17,6 +17,7 @@ Camera::Camera(IOutput& focus, IOutput& shutter, const CameraConfig& config)
 void Camera::start(uint32_t now) {
   phase_ = CameraPhase::SETTLE;
   deadlineMs_ = now + config_.settleMs;
+  isDonePending_ = false;
 }
 
 void Camera::tick(uint32_t now) {
