@@ -431,7 +431,8 @@ method. The `StatusLed` is driven separately by `main` with `state()`.
 - `applyConfig` stores the `CameraConfig` timings for the next sequence;
   it never changes the active one.
 - Owns `CameraPhase`.
-- `start(now)`: phase `SETTLE`, deadline `now + settleMs`.
+- `start(now)`: phase `SETTLE`, deadline `now + settleMs`. It begins a new
+  sequence: any pending done is cleared and any abort is forgotten.
 - `SETTLE` done → `FOCUS`, focus output HIGH, deadline `now + focusMs`.
 - `FOCUS` done → `SHUTTER`, shutter HIGH, deadline `now + shutterMs`.
 - `SHUTTER` done → shutter LOW, focus LOW, `POST`, deadline `now + postShotMs`.
