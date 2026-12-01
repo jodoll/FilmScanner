@@ -109,5 +109,17 @@ TEST_F(CameraTest, ReachesTheSettleDeadlineAcrossTheMillisRollover) {
   EXPECT_EQ(camera_.phase(), CameraPhase::FOCUS);
 }
 
+TEST_F(CameraTest, AbortDuringFocusReleasesTheOutputsWithoutFiring) {
+  camera_.start(0);
+  camera_.tick(kConfig.settleMs);
+
+  camera_.abort();
+
+  EXPECT_EQ(camera_.phase(), CameraPhase::DONE);
+  EXPECT_FALSE(focus_.isActive());
+  EXPECT_FALSE(shutter_.isActive());
+  EXPECT_FALSE(camera_.consumeDone());
+}
+
 }  // namespace
 }  // namespace scanner

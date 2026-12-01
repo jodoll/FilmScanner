@@ -39,6 +39,14 @@ void Camera::tick(uint32_t now) {
   }
 }
 
+void Camera::abort() {
+  if (phase_ == CameraPhase::SETTLE || phase_ == CameraPhase::FOCUS) {
+    focus_.write(false);
+    shutter_.write(false);
+    phase_ = CameraPhase::DONE;
+  }
+}
+
 bool Camera::consumeDone() {
   const bool isDone = isDonePending_;
   isDonePending_ = false;

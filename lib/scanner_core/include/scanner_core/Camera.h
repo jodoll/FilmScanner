@@ -14,6 +14,7 @@ class Camera {
 
   void start(uint32_t now);
   void tick(uint32_t now);
+  void abort();
 
   CameraPhase phase() const { return phase_; }
   bool consumeDone();
