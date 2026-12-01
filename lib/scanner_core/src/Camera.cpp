@@ -14,6 +14,10 @@ void Camera::tick(uint32_t now) {
   if (phase_ == CameraPhase::SETTLE && now >= deadlineMs_) {
     focus_.write(true);
     phase_ = CameraPhase::FOCUS;
+    deadlineMs_ += config_.focusMs;
+  } else if (phase_ == CameraPhase::FOCUS && now >= deadlineMs_) {
+    shutter_.write(true);
+    phase_ = CameraPhase::SHUTTER;
   }
 }
 

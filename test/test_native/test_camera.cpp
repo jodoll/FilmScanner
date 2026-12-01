@@ -33,5 +33,16 @@ TEST_F(CameraTest, SettleDeadlineStartsFocus) {
   EXPECT_TRUE(focus_.isActive());
 }
 
+TEST_F(CameraTest, FocusDeadlineStartsShutterWhileFocusStaysHigh) {
+  camera_.start(0);
+  camera_.tick(kConfig.settleMs);
+
+  camera_.tick(kConfig.settleMs + kConfig.focusMs);
+
+  EXPECT_EQ(camera_.phase(), CameraPhase::SHUTTER);
+  EXPECT_TRUE(shutter_.isActive());
+  EXPECT_TRUE(focus_.isActive());
+}
+
 }  // namespace
 }  // namespace scanner
