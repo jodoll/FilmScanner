@@ -143,5 +143,21 @@ TEST_F(CameraTest, AbortedShutterEndsInDoneInsteadOfPost) {
   EXPECT_EQ(camera_.phase(), CameraPhase::DONE);
 }
 
+TEST_F(CameraTest, AbortedShutterHoldsThePulseAndReportsNoPhoto) {
+  camera_.start(0);
+  camera_.tick(kConfig.settleMs);
+  camera_.tick(kConfig.settleMs + kConfig.focusMs);
+  const uint32_t pulseEnd =
+      kConfig.settleMs + kConfig.focusMs + kConfig.shutterMs;
+
+  camera_.abort();
+  camera_.tick(pulseEnd - 1);
+  const bool isShutterActiveBeforeTheDeadline = shutter_.isActive();
+  camera_.tick(pulseEnd);
+
+  EXPECT_TRUE(isShutterActiveBeforeTheDeadline);
+  EXPECT_FALSE(camera_.consumeDone());
+}
+
 }  // namespace
 }  // namespace scanner
