@@ -23,5 +23,11 @@ TEST_F(ControllerTest, BeginCompletesBootAndIdlesTheMotor) {
   EXPECT_EQ(motion_.idleCalls_, 1);
 }
 
+TEST_F(ControllerTest, TickPollsMotion) {
+  controller_.tick(0);
+
+  EXPECT_EQ(motion_.pollCalls_, 1);
+}
+
 }  // namespace
 }  // namespace scanner

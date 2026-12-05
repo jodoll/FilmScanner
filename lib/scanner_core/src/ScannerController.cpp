@@ -10,6 +10,8 @@ void ScannerController::begin(uint32_t) {
   motion_.idle();
 }
 
+void ScannerController::tick(uint32_t) { motion_.poll(); }
+
 State ScannerController::state() const { return machine_.state(); }
 
 }  // namespace scanner

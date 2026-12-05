@@ -14,6 +14,7 @@ class ScannerController {
   explicit ScannerController(IMotionController& motion);
 
   void begin(uint32_t now);
+  void tick(uint32_t now);
 
   State state() const;
 
