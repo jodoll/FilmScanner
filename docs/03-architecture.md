@@ -431,10 +431,11 @@ method. The `StatusLed` is driven separately by `main` with `state()`.
 ### 7.3 `Camera`
 
 - Owns `CameraConfig` by value.
-- Takes the focus and shutter outputs (`IOutput&` each).
+- Takes the focus and shutter outputs (`IOutput&` each) and an `IClock&`. Each
+  transition reads the clock and uses that reading as `now`.
 - `applyConfig` stores the `CameraConfig` timings.
 - Owns `CameraPhase`.
-- `start(now)`: phase `SETTLE`, deadline `now + settleMs`. It begins a new
+- `start()`: phase `SETTLE`, deadline `now + settleMs`. It begins a new
   sequence: any pending done is cleared and any abort is forgotten.
 - `SETTLE` done → `FOCUS`, focus output HIGH, deadline `now + focusMs`.
 - `FOCUS` done → `SHUTTER`, shutter HIGH, deadline `now + shutterMs`.
@@ -451,7 +452,7 @@ method. The `StatusLed` is driven separately by `main` with `state()`.
   - `SHUTTER`: keep the pulse until the deadline set when it started, then
     outputs LOW and `DONE` (no post delay).
   - `POST`: outputs LOW, `DONE`.
-- `tick(now)` must be called every loop, even in `IDLE`, so an abort can finish.
+- `tick()` must be called every loop, even in `IDLE`, so an abort can finish.
 
 ### 7.4 `StateMachine`
 
@@ -505,14 +506,14 @@ See [ADR-0009](adr/0009-motion-controller-interface.md).
 - Depends on the notch sensor, button, motion controller, camera, clock, fault
   source, event sink, status sink and `Logger`; `RunConfig` starts from defaults.
   Fault state comes from `IFaultSource`, not from a specific driver.
-- `begin(now)` calls `bootCompleted()`, runs the entry action for `IDLE`
-  (`motion.idle()`), and initializes the status deadline.
+- `begin()` calls `bootCompleted()`, runs the entry action for `IDLE`
+  (`motion.idle()`), and initializes the status deadline from its clock.
 - `applyConfig` stores the `RunConfig` values for the next seek and status
   check.
-- `tick(now)`:
+- `tick()`:
   1. `notch.update()`, `button.update()`;
   2. `motion.poll()`;
-  3. `camera.tick(now)` (always, so an abort can finish its pulse);
+  3. `camera.tick()` (always, so an abort can finish its pulse);
   4. build at most one event per source and pass it to the machine: button,
      notch, `motionCompleted()`, `pictureTaken()`, `notchTimedOut()`,
      `driverFaultDetected()` (fault state from `IFaultSource`);
@@ -564,7 +565,7 @@ See [ADR-0009](adr/0009-motion-controller-interface.md).
 
 ### 7.8 `StatusLed`
 
-- `tick(nowMs, state)` drives the LED from the supplied state.
+- `tick(state)` drives the LED from the supplied state, using its own clock.
 - `IDLE`: 1 Hz.
 - `SEEK`, `STOPPING`, `OFFSET`, `CAMERA`, `JOG`: solid.
 - `FAULT`: 5 Hz.
@@ -588,7 +589,10 @@ key and an optional integer; the vocabulary and its arguments are the ones in
 
 ## 8. Timing model
 
-- `millis()` is the only time source in core; `IClock` abstracts it.
+- `millis()` is the only time source in core; `IClock` abstracts it. The default
+  is that a time-using component owns an `IClock` and reads it when needed, so
+  core APIs normally take no timestamp. A call may pass a shared timestamp when
+  two components must operate on exactly the same instant.
 - Deadlines use rollover-safe comparison:
   ```cpp
   static bool reached(uint32_t now, uint32_t deadline) {
@@ -600,14 +604,14 @@ key and an optional integer; the vocabulary and its arguments are the ones in
   1. `notch.update()`
   2. `button.update()`
   3. `motion.poll()`
-  4. `camera.tick(now)` (always, even in `IDLE`, so an abort can finish)
+  4. `camera.tick()` (always, even in `IDLE`, so an abort can finish)
   5. translate at most one event per source into a state-machine call; fault
      state comes from `IFaultSource`
   6. apply the `Result`: exit actions, entry actions, counters, protocol events
   7. periodic `STATUS` if configured
 - The state machine never sees time. `ScannerController` owns the seek deadline
   and decides when to call `notchTimedOut()`.
-- The main loop then calls `statusLed.tick(now, controller.state())`. The LED is
+- The main loop then calls `statusLed.tick(controller.state())`. The LED is
   deliberately outside the state machine: it renders state, it does not drive
   it.
 - The main loop must complete in well under 1 ms. Serial input is read one byte
@@ -757,14 +761,14 @@ test/
    defaults and owns its config slice.
 5. Creates `ConfigManager` with the store and references to those consumers.
 6. Calls `tmc.begin()`, then `configManager.begin()` (which pushes every slice),
-   then `controller.begin(clock.nowMs())`.
+   then `controller.begin()`.
 7. Creates `SerialCommandHandler` with `configManager`, `controller` and the
    sinks.
 8. Emits `EVT READY fw=<version> proto=1`.
 9. Starts the watchdog.
-10. In `loop()`: `wdt_reset()`, `controller.tick(clock.nowMs())`,
+10. In `loop()`: `wdt_reset()`, `controller.tick()`,
     `eventSink.flush()`, `commandHandler.poll()`,
-    `statusLed.tick(clock.nowMs(), controller.state())`.
+    `statusLed.tick(controller.state())`.
 
 `CommandHandler` is implemented by `src/hal/SerialCommandHandler.h/.cpp` and is
 allowed to use Arduino types. It reads one byte per loop, assembles lines, calls

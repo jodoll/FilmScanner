@@ -87,7 +87,10 @@ the docs and the decision records in `docs/adr/`.
    `Arduino.h`. Hardware is reached only through the interfaces listed in
    `docs/03-architecture.md`.
 7. **Non-blocking:** no `delay()` in core logic. Everything is driven by
-   `tick(uint32_t nowMs)` and deadline comparisons.
+   `tick()` and deadline comparisons. The default is that a time-using
+   component owns an `IClock` rather than receiving a timestamp; passing a
+   shared instant is possible when two components must see exactly the same
+   time in one call.
 8. **No heap, no exceptions, no RTTI, no STL containers, no Arduino `String`.**
    Fixed buffers and plain C++11 only.
 9. **Positioning is sensor-first:** the notch switch is the reference. Steps are
