@@ -55,6 +55,9 @@ is removed in milestone 2.*
 
 Re-plan on the bench. Candidates in rough order:
 
+- Optional driver fault detection: fault readback behind `IFaultSource`,
+  `DRIVER_FAULT` / `EVT FAULT`. Until then the notch timeout is the only stop
+  criterion.
 - Run bookkeeping and status reporting (counters, snapshot, event stream).
 - Serial commands and the full protocol surface.
 - Configuration: validation, persistence, pushes to consumers, log levels.
