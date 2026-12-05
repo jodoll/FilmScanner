@@ -116,9 +116,9 @@ and `/1` separately. If `/0` fails, `/1` still runs.
 ## 3. Fakes
 
 Every core interface is replaced by a fake in the native tests: clock, notch and
-button inputs, focus and shutter outputs, stepper motor, motion controller, TMC
-driver, non-volatile store, and recording log/event/status sinks. Keep them in
-`test/fakes/`.
+button inputs, focus and shutter outputs, stepper motor, motion controller, fault
+source, TMC driver, non-volatile store, and recording log/event/status sinks.
+Keep them in `test/fakes/`.
 
 - The pure `StateMachine` needs no fakes at all.
 - `StepperMotionController` is tested against `FakeStepperMotor`.
@@ -182,8 +182,10 @@ including its boundaries and error paths.
   memory. It is pure, so these tests use no fakes and no clock.
 - **Orchestration** — `ScannerController`: the entry and exit actions in
   [03-architecture.md §6.3](03-architecture.md#63-entry-and-exit-actions), the
-  announcement-to-event mapping, counters, deadlines and the snapshot. Use
-  `FakeMotionController`; keep the other collaborators real over fakes.
+  announcement-to-event mapping, counters, deadlines, fault polling through a
+  fake `IFaultSource` and the snapshot. Use `FakeMotionController` for motion;
+  the controller has no driver dependency and no raw log sink. Keep the other
+  collaborators real over fakes.
 - **Config push** — `ConfigManager`: a valid set pushes to exactly one consumer,
   a rejected set leaves the aggregate and every consumer unchanged, `begin()`
   and `reset()` push all slices, `save()` serialises the aggregate, and

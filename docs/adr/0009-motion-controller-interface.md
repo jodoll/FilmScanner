@@ -35,9 +35,11 @@ maintenance enable override, poll, and report moving/enabled/position.
   - `enable()` / `disable()` are the explicit maintenance operations;
 - `poll()`, which calls `IStepperMotor::run()` while enabled.
 
-`ScannerController` depends only on `IMotionController&`. `CommandHandler`'s
-`ENABLE`/`DISABLE` commands go through `ScannerController`, which delegates to
-the same interface and emits `MOTOR_STATE`.
+`ScannerController` depends only on `IMotionController&` for motion. Fault state
+is read through a separate `IFaultSource` seam, not through the motion interface,
+so no driver type enters the orchestrator. `CommandHandler`'s `ENABLE`/`DISABLE`
+commands go through `ScannerController`, which delegates to the same motion
+interface and emits `MOTOR_STATE`.
 
 ## Consequences
 

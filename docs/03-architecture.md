@@ -85,6 +85,7 @@ pins what each seam is for and the rules that a signature cannot express.
 | `IOutput` | `ArduinoOutput` | Digital output |
 | `IStepperMotor` | `AccelStepperMotor` | STEP/DIR pulses, enable, position |
 | `IMotionController` | `StepperMotionController` | Motion in activities; owns units, speeds and the enable policy |
+| `IFaultSource` | Motion hardware adapter | Motion fault state; no configuration or pulses |
 | `ITmcDriver` | `TmcStepperDriver` | TMC2209 registers and diagnostics; never generates steps |
 | `INonVolatileStore` | `EepromStore` | Read and write the record bytes at address 0 |
 | `ILogSink` | `SerialLogSink` | One log line |
@@ -95,8 +96,10 @@ Rules that belong to the seams rather than to a caller:
 
 - `IInput::read()` returns true for the *active* level, so no caller sees
   polarity. The HAL applies `INPUT_PULLUP` and inverts.
-- `ITmcDriver::hasFault()` returns false when UART readback is unavailable. The
-  firmware then relies on the notch timeout instead of the fault line.
+- `IFaultSource` reports the motion hardware's fault state. When readback is
+  unavailable the source reports no fault, so the firmware relies on the notch
+  timeout instead of a fault line. Any motor can supply its own fault source.
+- Core components log through `Logger`, not a raw `ILogSink`.
 - `INonVolatileStore` is a byte block at address 0. It knows nothing about
   `Config` or `ConfigRecord`; the record's header and checksum are validated
   above it, in the core.
@@ -371,12 +374,13 @@ no auto-start at boot.
 
 ### 6.6 Dependencies and status snapshot
 
-`ScannerController` owns a `StateMachine` and a `RunConfig` by value and is
-constructed with `NotchSensor&`, `Button&`, `IMotionController&`, `Camera&`,
-`ITmcDriver&`, `IClock&`, `IEventSink&`, `IStatusSink&` and `ILogSink&`. The
-`RunConfig` starts from defaults and is replaced through `applyConfig`. It does
-not know `ConfigManager`. It also owns `frames`, `runFrames`, the pending jog
-amount, the seek deadline and the previous state.
+`ScannerController` owns a `StateMachine` and a `RunConfig`; its collaborators
+are the notch sensor, button, motion controller, camera, clock, fault source,
+event sink, status sink and `Logger`. The `RunConfig` starts from defaults and
+is replaced through `applyConfig`. It does not know `ConfigManager` or a
+specific driver: fault state comes from `IFaultSource`, and log lines go through
+`Logger`. It also owns `frames`, `runFrames`, the pending jog amount, the seek
+deadline and the previous state.
 
 `ScannerController::snapshot()` is a pure query: it returns a `StatusSnapshot`
 with the current state, mode, flags, camera phase, position, counters, last error
@@ -498,9 +502,9 @@ See [ADR-0009](adr/0009-motion-controller-interface.md).
 
 - Owns a `StateMachine` by value, `RunConfig` by value, `frames`, `runFrames`,
   the pending jog amount, the seek deadline and the previous state.
-- Constructed with its collaborators by reference: notch sensor, button, motion
-  controller, camera, TMC driver, clock, event sink, status sink and log sink.
-  `RunConfig` starts from defaults.
+- Depends on the notch sensor, button, motion controller, camera, clock, fault
+  source, event sink, status sink and `Logger`; `RunConfig` starts from defaults.
+  Fault state comes from `IFaultSource`, not from a specific driver.
 - `begin(now)` calls `bootCompleted()`, runs the entry action for `IDLE`
   (`motion.idle()`), and initializes the status deadline.
 - `applyConfig` stores the `RunConfig` values for the next seek and status
@@ -511,7 +515,7 @@ See [ADR-0009](adr/0009-motion-controller-interface.md).
   3. `camera.tick(now)` (always, so an abort can finish its pulse);
   4. build at most one event per source and pass it to the machine: button,
      notch, `motionCompleted()`, `pictureTaken()`, `notchTimedOut()`,
-     `driverFaultDetected()`;
+     `driverFaultDetected()` (fault state from `IFaultSource`);
   5. apply the `Result`: run exit actions, entry actions, update counters from
      the announcements, emit protocol events;
   6. periodic `STATUS`.
@@ -597,7 +601,8 @@ key and an optional integer; the vocabulary and its arguments are the ones in
   2. `button.update()`
   3. `motion.poll()`
   4. `camera.tick(now)` (always, even in `IDLE`, so an abort can finish)
-  5. translate at most one event per source into a state-machine call
+  5. translate at most one event per source into a state-machine call; fault
+     state comes from `IFaultSource`
   6. apply the `Result`: exit actions, entry actions, counters, protocol events
   7. periodic `STATUS` if configured
 - The state machine never sees time. `ScannerController` owns the seek deadline
@@ -691,6 +696,7 @@ lib/scanner_core/
     IOutput.h
     IStepperMotor.h
     IMotionController.h
+    IFaultSource.h
     ITmcDriver.h
     INonVolatileStore.h
     ILogSink.h
@@ -746,8 +752,9 @@ test/
 3. Creates `EepromStore`, `SerialLogSink`, `SerialEventSink`,
    `SerialStatusSink`.
 4. Creates `Logger`, `NotchSensor`, `Button`, `StepperMotionController`,
-   `Camera` and `ScannerController`. Each starts with defaults and owns its
-   config slice.
+   `Camera` and `ScannerController`. The controller uses the `Logger` and a
+   fault source; no driver type is passed to it. Each component starts with
+   defaults and owns its config slice.
 5. Creates `ConfigManager` with the store and references to those consumers.
 6. Calls `tmc.begin()`, then `configManager.begin()` (which pushes every slice),
    then `controller.begin(clock.nowMs())`.
@@ -778,7 +785,10 @@ allowed to use Arduino types. It reads one byte per loop, assembles lines, calls
 - Dependencies point inward; the core knows nothing about Arduino.
 - Interfaces are small and named after the role, not the implementation.
 - **Depend on the narrowest type that solves the problem.** Do not pass a
-  manager or facade when a value or a small config struct is enough.
+  manager or facade when a value or a small config struct is enough. Use the
+  highest existing abstraction that models the capability: a component logs
+  through `Logger`, not a raw `ILogSink`, reads faults through `IFaultSource`,
+  not a specific driver, and talks to motion through `IMotionController`.
 - **The state machine is pure.** It defines its own vocabulary, includes no
   project header, and knows no clock, config, hardware or protocol type.
 - **States are activities, not effects.** Entry and exit actions belong to

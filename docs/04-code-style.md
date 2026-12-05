@@ -22,7 +22,10 @@ test without hardware.
 - **Narrow dependencies.** Take the smallest type that solves the problem. Do
   not pass a manager, facade or service locator when a value or a small config
   struct is enough. A component needing debounce times defines and stores
-  `NotchConfig`, not `ConfigManager`.
+  `NotchConfig`, not `ConfigManager`. Prefer the highest existing abstraction
+  that models the capability: log through `Logger`, not a raw `ILogSink`, read
+  faults through `IFaultSource`, not a specific driver, and command motion
+  through `IMotionController`, not a motor primitive.
 - **Composition over inheritance.** Prefer composition; use inheritance only when
   it models a genuine is-a relationship and is better suited for that case.
 - **Errors are values.** Return `ErrorCode`/`Status`; never throw.
