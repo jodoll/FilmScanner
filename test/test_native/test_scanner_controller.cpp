@@ -47,6 +47,18 @@ TEST_F(ControllerTest, ShortPressInIdleStartsTheSeek) {
   EXPECT_EQ(motion_.seekCalls_, 1);
 }
 
+TEST_F(ControllerTest, NotchInSeekStopsAndEntersStopping) {
+  controller_.begin();
+  button_.setEvent(ButtonEvent::SHORT_PRESS);
+  controller_.tick();
+
+  notch_.setClosedEvent();
+  controller_.tick();
+
+  EXPECT_EQ(controller_.state(), State::STOPPING);
+  EXPECT_EQ(motion_.stopCalls_, 1);
+}
+
 TEST_F(ControllerTest, LongPressInIdleEntersSeek) {
   controller_.begin();
   button_.setEvent(ButtonEvent::LONG_PRESS);

@@ -25,6 +25,7 @@ class ScannerController {
  private:
   void handleButtonEvent(ButtonEvent event);
   void applyResult(const Result& result);
+  void runExitActions(State previous, State next);
   void runEntryActions(State state);
 
   IMotionController& motion_;
@@ -32,6 +33,7 @@ class ScannerController {
   IButton& button_;
   ICamera& camera_;
   StateMachine machine_;
+  State previousState_ = State::BOOT;
 };
 
 }  // namespace scanner
