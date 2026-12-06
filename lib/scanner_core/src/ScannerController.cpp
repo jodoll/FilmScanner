@@ -3,8 +3,9 @@
 namespace scanner {
 
 ScannerController::ScannerController(IMotionController& motion,
-                                     NotchSensor& notch, Button& button)
-    : motion_(motion), notch_(notch), button_(button) {}
+                                     NotchSensor& notch, Button& button,
+                                     Camera& camera)
+    : motion_(motion), notch_(notch), button_(button), camera_(camera) {}
 
 void ScannerController::begin() {
   machine_.bootCompleted();
@@ -15,6 +16,7 @@ void ScannerController::tick() {
   notch_.tick();
   button_.tick();
   motion_.tick();
+  camera_.tick();
 }
 
 State ScannerController::state() const { return machine_.state(); }
