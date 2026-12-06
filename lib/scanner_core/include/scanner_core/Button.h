@@ -2,6 +2,7 @@
 
 #include "scanner_core/ButtonConfig.h"
 #include "scanner_core/DebouncedLevel.h"
+#include "scanner_core/IButton.h"
 #include "scanner_core/IClock.h"
 #include "scanner_core/IInput.h"
 #include "scanner_core/Types.h"
@@ -11,14 +12,14 @@ namespace scanner {
 // Debounced control input: a short press acts on release, a press held for
 // longPressMs fires while held, and a contact held at boot is ignored until
 // released. See docs/03-architecture.md §7.2.
-class Button {
+class Button : public IButton {
  public:
   Button(IInput& input, const ButtonConfig& config, IClock& clock);
 
   void begin();
-  void tick();
+  void tick() override;
   void applyConfig(const ButtonConfig& config);
-  ButtonEvent consumeEvent();
+  ButtonEvent consumeEvent() override;
 
  private:
   void updatePressedState(bool isLevelActive, uint32_t now);

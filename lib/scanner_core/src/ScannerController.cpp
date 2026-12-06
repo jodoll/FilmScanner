@@ -3,8 +3,8 @@
 namespace scanner {
 
 ScannerController::ScannerController(IMotionController& motion,
-                                     NotchSensor& notch, Button& button,
-                                     Camera& camera)
+                                     INotchSensor& notch, IButton& button,
+                                     ICamera& camera)
     : motion_(motion), notch_(notch), button_(button), camera_(camera) {}
 
 void ScannerController::begin() {

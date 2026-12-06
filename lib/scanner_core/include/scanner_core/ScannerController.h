@@ -2,10 +2,10 @@
 
 #include <stdint.h>
 
-#include "scanner_core/Button.h"
-#include "scanner_core/Camera.h"
+#include "scanner_core/IButton.h"
+#include "scanner_core/ICamera.h"
 #include "scanner_core/IMotionController.h"
-#include "scanner_core/NotchSensor.h"
+#include "scanner_core/INotchSensor.h"
 #include "scanner_core/StateMachine.h"
 
 namespace scanner {
@@ -14,8 +14,8 @@ namespace scanner {
 // See docs/03-architecture.md §6.3 and §7.6.
 class ScannerController {
  public:
-  ScannerController(IMotionController& motion, NotchSensor& notch, Button& button,
-                    Camera& camera);
+  ScannerController(IMotionController& motion, INotchSensor& notch,
+                    IButton& button, ICamera& camera);
 
   void begin();
   void tick();
@@ -26,9 +26,9 @@ class ScannerController {
   void handleButtonEvent(ButtonEvent event);
 
   IMotionController& motion_;
-  NotchSensor& notch_;
-  Button& button_;
-  Camera& camera_;
+  INotchSensor& notch_;
+  IButton& button_;
+  ICamera& camera_;
   StateMachine machine_;
 };
 

@@ -3,21 +3,22 @@
 #include "scanner_core/DebouncedLevel.h"
 #include "scanner_core/IClock.h"
 #include "scanner_core/IInput.h"
+#include "scanner_core/INotchSensor.h"
 #include "scanner_core/NotchConfig.h"
 
 namespace scanner {
 
 // Debounced notch input: exposes the stable level and one-shot open/closed
 // transition events. See docs/03-architecture.md §7.1.
-class NotchSensor {
+class NotchSensor : public INotchSensor {
  public:
   NotchSensor(IInput& input, const NotchConfig& config, IClock& clock);
 
   void begin();
-  void tick();
+  void tick() override;
   void applyConfig(const NotchConfig& config);
-  bool consumeClosedEvent();
-  bool consumeOpenEvent();
+  bool consumeClosedEvent() override;
+  bool consumeOpenEvent() override;
 
  private:
   void updateStableLevel(bool isLevelActive, uint32_t now);
