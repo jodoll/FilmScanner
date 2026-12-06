@@ -29,18 +29,6 @@ TEST_F(ControllerTest, BeginCompletesBootAndIdlesTheMotor) {
   EXPECT_EQ(motion_.idleCalls_, 1);
 }
 
-TEST_F(ControllerTest, TickAdvancesMotion) {
-  controller_.tick();
-
-  EXPECT_EQ(motion_.tickCalls_, 1);
-}
-
-TEST_F(ControllerTest, TickAdvancesNotchSensor) {
-  controller_.tick();
-
-  EXPECT_EQ(notch_.tickCalls_, 1);
-}
-
 TEST_F(ControllerTest, ShortPressInIdleEntersSeek) {
   controller_.begin();
   button_.setEvent(ButtonEvent::SHORT_PRESS);
@@ -57,12 +45,6 @@ TEST_F(ControllerTest, LongPressInIdleEntersSeek) {
   controller_.tick();
 
   EXPECT_EQ(controller_.state(), State::SEEK);
-}
-
-TEST_F(ControllerTest, TickAdvancesTheCamera) {
-  controller_.tick();
-
-  EXPECT_EQ(camera_.tickCalls_, 1);
 }
 
 }  // namespace

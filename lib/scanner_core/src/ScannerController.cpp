@@ -13,11 +13,6 @@ void ScannerController::begin() {
 }
 
 void ScannerController::tick() {
-  notch_.tick();
-  button_.tick();
-  motion_.tick();
-  camera_.tick();
-
   handleButtonEvent(button_.consumeEvent());
 }
 
