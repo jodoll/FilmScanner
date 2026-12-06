@@ -137,7 +137,7 @@ Example:
 class FakeStepperMotor : public IStepperMotor {
 public:
   void moveBy(int32_t steps) override { position_ += steps; target_ = position_; }
-  void run() override {}
+  void tick() override {}
   void stop() override { running_ = false; }
   void halt() override { running_ = false; }
   bool isRunning() const override { return running_; }
@@ -147,7 +147,7 @@ public:
 ```
 
 For tests that need the state machine to advance through a move, call
-`finishMove()` and then `controller.tick()`.
+`finishMove()` and then advance the controller one tick.
 
 ## 4. Required coverage
 

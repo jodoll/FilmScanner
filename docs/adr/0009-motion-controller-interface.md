@@ -33,7 +33,7 @@ maintenance enable override, poll, and report moving/enabled/position.
   - `halt()` clears the override;
   - `idle()` de-energizes unless the override is set;
   - `enable()` / `disable()` are the explicit maintenance operations;
-- `poll()`, which calls `IStepperMotor::run()` while enabled.
+- On each tick it advances the stepper motor while enabled.
 
 `ScannerController` depends only on `IMotionController&` for motion. Fault state
 is read through a separate `IFaultSource` seam, not through the motion interface,

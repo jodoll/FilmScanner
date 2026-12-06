@@ -233,7 +233,7 @@ public:
   virtual void setAcceleration(uint16_t stepsPerSecond2) = 0;
   virtual void moveTo(int32_t absolutePosition) = 0;
   virtual void moveBy(int32_t steps) = 0;
-  virtual void run() = 0;
+  virtual void tick() = 0;
   virtual void stop() = 0;
   virtual void halt() = 0;
   virtual int32_t position() const = 0;
@@ -268,7 +268,7 @@ void AccelStepperMotor::disable() {
   enabled_ = false;
 }
 
-void AccelStepperMotor::run() {
+void AccelStepperMotor::tick() {
   if (enabled_) {
     stepper_.run();
   }

@@ -64,7 +64,7 @@ The TMCStepper library only writes registers. It does **not** generate STEP
 pulses. Confirm that:
 
 - `AccelStepperMotor` is constructed in `DRIVER` mode with the STEP/DIR pins.
-- `motion.poll()` is called every loop.
+- The motion controller is advanced every tick.
 - `EN` is LOW during motion.
 - The motor has 12 V at VM.
 - `VACTUAL` is 0 (STEP/DIR mode).

@@ -386,9 +386,9 @@ deadline and the previous state.
 with the current state, mode, flags, camera phase, position, counters, last error
 and `clock.nowMs()`. It does not change state or emit events.
 
-When `statusPeriodMs > 0` and the deadline expires, `tick()` calls
-`statusSink.write(snapshot())`. The explicit `STATUS` command calls the same
-method. The `StatusLed` is driven separately by `main` with `state()`.
+When `statusPeriodMs > 0` and the deadline expires, the controller writes a
+snapshot through `statusSink.write(...)`. The explicit `STATUS` command calls
+the same method. The `StatusLed` is driven separately by `main` with `state()`.
 
 ## 7. Component details
 
@@ -399,7 +399,7 @@ method. The `StatusLed` is driven separately by `main` with `state()`.
 - `applyConfig` stores the `NotchConfig` values and restarts the debounce
   window from the current raw level; changing the config never generates an
   event.
-- Samples `IInput` each `update()`.
+- Samples `IInput` on each tick.
 - Active = `IInput::read()` returns true; polarity belongs to the HAL.
 - Debounce: the raw value must be stable for `debounceMs` before it becomes the
   stable state.
@@ -414,10 +414,10 @@ method. The `StatusLed` is driven separately by `main` with `state()`.
 - Owns `ButtonConfig` by value.
 - Takes the control input (`IInput&`).
 - `applyConfig` stores the `ButtonConfig` values; they apply to the next
-  update, whether or not a press is in progress. `pressStart` is not
+  tick, whether or not a press is in progress. `pressStart` is not
   re-anchored, so a smaller `longPressMs` can fire the long press earlier
   within the current press.
-- Samples `IInput` each `update()`.
+- Samples `IInput` on each tick.
 - Active = `IInput::read()` returns true; polarity belongs to the HAL.
 - If the input is active at `begin()`, enter `IgnoreUntilRelease`: no press is
   recognized until the input has been inactive for the debounce time.
@@ -442,7 +442,7 @@ method. The `StatusLed` is driven separately by `main` with `state()`.
 - `SHUTTER` done → shutter LOW, focus LOW, `POST`, deadline `now + postShotMs`.
 - Every phase lasts **at least** its configured time, measured from the moment the
   phase starts (for `FOCUS` and `SHUTTER`, from the output going HIGH). A late
-  `tick` may end a phase late, never early: the camera needs `focusMs` and
+  tick may end a phase late, never early: the camera needs `focusMs` and
   `shutterMs` to work, and a shortened focus or pulse ruins the photo. `settleMs`
   and `postShotMs` follow the same rule.
 - `POST` done → `DONE`; `consumeDone()` returns true once.
@@ -452,7 +452,7 @@ method. The `StatusLed` is driven separately by `main` with `state()`.
   - `SHUTTER`: keep the pulse until the deadline set when it started, then
     outputs LOW and `DONE` (no post delay).
   - `POST`: outputs LOW, `DONE`.
-- `tick()` must be called every loop, even in `IDLE`, so an abort can finish.
+- The camera must be advanced every tick, even in `IDLE`, so an abort can finish.
 
 ### 7.4 `StateMachine`
 
@@ -492,9 +492,9 @@ override.
   override.
 - `idle()` de-energizes unless the maintenance override is set.
 - `enable()` / `disable()` set or clear the override explicitly.
-- `poll()` calls `IStepperMotor::run()` while enabled.
-- `isMoving()` is `IStepperMotor::isRunning()`; `position()` and `isEnabled()`
-  pass through.
+- On each tick it advances the stepper motor while enabled.
+- `isMoving()` reports whether the motor is running; `position()` and
+  `isEnabled()` pass through.
 
 All units, enable polarity and pulse generation stay in this class and the HAL.
 See [ADR-0009](adr/0009-motion-controller-interface.md).
@@ -510,10 +510,10 @@ See [ADR-0009](adr/0009-motion-controller-interface.md).
   (`motion.idle()`), and initializes the status deadline from its clock.
 - `applyConfig` stores the `RunConfig` values for the next seek and status
   check.
-- `tick()`:
-  1. `notch.update()`, `button.update()`;
-  2. `motion.poll()`;
-  3. `camera.tick()` (always, so an abort can finish its pulse);
+- On each tick:
+  1. sample the notch and button inputs;
+  2. advance the motion controller;
+  3. advance the camera (always, so an abort can finish its pulse);
   4. build at most one event per source and pass it to the machine: button,
      notch, `motionCompleted()`, `pictureTaken()`, `notchTimedOut()`,
      `driverFaultDetected()` (fault state from `IFaultSource`);
@@ -565,7 +565,7 @@ See [ADR-0009](adr/0009-motion-controller-interface.md).
 
 ### 7.8 `StatusLed`
 
-- `tick(state)` drives the LED from the supplied state, using its own clock.
+- Drives the LED from the supplied state on each tick, using its own clock.
 - `IDLE`: 1 Hz.
 - `SEEK`, `STOPPING`, `OFFSET`, `CAMERA`, `JOG`: solid.
 - `FAULT`: 5 Hz.
@@ -600,20 +600,20 @@ key and an optional integer; the vocabulary and its arguments are the ones in
   }
   ```
 - No `delay()` anywhere in core.
-- `ScannerController::tick()` calls, in order:
-  1. `notch.update()`
-  2. `button.update()`
-  3. `motion.poll()`
-  4. `camera.tick()` (always, even in `IDLE`, so an abort can finish)
+- Each controller tick does, in order:
+  1. sample the notch input
+  2. sample the button input
+  3. advance the motion controller
+  4. advance the camera (always, even in `IDLE`, so an abort can finish)
   5. translate at most one event per source into a state-machine call; fault
      state comes from `IFaultSource`
   6. apply the `Result`: exit actions, entry actions, counters, protocol events
   7. periodic `STATUS` if configured
 - The state machine never sees time. `ScannerController` owns the seek deadline
   and decides when to call `notchTimedOut()`.
-- The main loop then calls `statusLed.tick(controller.state())`. The LED is
-  deliberately outside the state machine: it renders state, it does not drive
-  it.
+- The main loop then advances the status LED with the controller's state. The
+  LED is deliberately outside the state machine: it renders state, it does not
+  drive it.
 - The main loop must complete in well under 1 ms. Serial input is read one byte
   per iteration, not in a blocking loop.
 - At 400 µsteps/s the step interval is 2.5 ms; there is ample margin.
@@ -642,15 +642,15 @@ core:
 
 - `SerialEventSink::emit()` appends the event to a small fixed FIFO (8 entries)
   instead of writing immediately. `flush()` writes the queued `EVT` lines.
-- `CommandHandler::poll()` prints `OK`/`ERR`/`CFG`/`STATUS` first. It does not
+- The command handler prints `OK`/`ERR`/`CFG`/`STATUS` first. It does not
   flush the event FIFO.
-- `main loop()` runs `controller.tick()`, then `eventSink.flush()`, then
-  `commandHandler.poll()`. Events produced by a command are therefore written on
-  the next iteration, after the response.
+- Each loop iteration advances the controller, writes queued events, then
+  processes commands. Events produced by a command are therefore written on
+  the next tick, after the response.
 - If the FIFO is full, the new event is dropped and a `LOG WARN` is emitted.
   A single command produces at most two events, so overflow indicates a bug.
 - Periodic `STATUS` does not go through `IEventSink`. When `statusPeriodMs`
-  expires, `ScannerController::tick()` calls `IStatusSink::write(snapshot())`;
+  expires, the controller writes a snapshot through `IStatusSink`;
   `SerialStatusSink` prints the `STATUS` line without `OK STATUS`. The explicit
   `STATUS` command calls the same `write(snapshot())` and then prints
   `OK STATUS`, so there is only one formatter.
@@ -766,9 +766,8 @@ test/
    sinks.
 8. Emits `EVT READY fw=<version> proto=1`.
 9. Starts the watchdog.
-10. In `loop()`: `wdt_reset()`, `controller.tick()`,
-    `eventSink.flush()`, `commandHandler.poll()`,
-    `statusLed.tick(controller.state())`.
+10. In `loop()`: `wdt_reset()`, advance the controller, write queued events,
+    process commands, then advance the status LED with the controller's state.
 
 `CommandHandler` is implemented by `src/hal/SerialCommandHandler.h/.cpp` and is
 allowed to use Arduino types. It reads one byte per loop, assembles lines, calls
