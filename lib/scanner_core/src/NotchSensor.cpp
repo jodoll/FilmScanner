@@ -7,7 +7,7 @@ NotchSensor::NotchSensor(IInput& input, const NotchConfig& config, IClock& clock
 
 void NotchSensor::begin() { level_.begin(input_.read(), clock_.nowMs()); }
 
-void NotchSensor::update() {
+void NotchSensor::tick() {
   const bool isLevelActive = input_.read();
   updateStableLevel(isLevelActive, clock_.nowMs());
 }

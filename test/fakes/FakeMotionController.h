@@ -23,7 +23,7 @@ class FakeMotionController : public IMotionController {
     config_ = config;
     ++applyConfigCalls_;
   }
-  void poll() override { ++pollCalls_; }
+  void tick() override { ++tickCalls_; }
   bool isMoving() const override { return isMoving_; }
   bool isEnabled() const override { return isEnabled_; }
   int32_t position() const override { return position_; }
@@ -38,7 +38,7 @@ class FakeMotionController : public IMotionController {
   int enableCalls_ = 0;
   int disableCalls_ = 0;
   int applyConfigCalls_ = 0;
-  int pollCalls_ = 0;
+  int tickCalls_ = 0;
   MotionConfig config_{};
   bool isMoving_ = false;
   bool isEnabled_ = false;

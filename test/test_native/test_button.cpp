@@ -23,10 +23,10 @@ TEST_F(ButtonTest, PressShorterThanDebounceEmitsNothing) {
 
   input_.setActive(true);
   clock_.advance(kConfig.debounceMs - 1);
-  button_.update();
+  button_.tick();
   input_.setActive(false);
   clock_.advance(1);
-  button_.update();
+  button_.tick();
 
   EXPECT_EQ(button_.consumeEvent(), ButtonEvent::NONE);
 }
@@ -35,9 +35,9 @@ TEST_F(ButtonTest, ContactHeldAtBootIsIgnoredUntilReleased) {
   input_.setActive(true);
 
   button_.begin();
-  button_.update();
+  button_.tick();
   input_.setActive(false);
-  button_.update();
+  button_.tick();
 
   EXPECT_EQ(button_.consumeEvent(), ButtonEvent::NONE);
 }
@@ -45,8 +45,8 @@ TEST_F(ButtonTest, ContactHeldAtBootIsIgnoredUntilReleased) {
 TEST_F(ButtonTest, NoEventWhenInputDoesNotChange) {
   button_.begin();
 
-  button_.update();
-  button_.update();
+  button_.tick();
+  button_.tick();
 
   EXPECT_EQ(button_.consumeEvent(), ButtonEvent::NONE);
 }
@@ -56,14 +56,14 @@ TEST_F(ButtonTest, ShortPressEmitsShortPressOnRelease) {
 
   input_.setActive(true);
   clock_.advance(kConfig.debounceMs + 1);
-  button_.update();
+  button_.tick();
   clock_.advance(kConfig.debounceMs + 1);
-  button_.update();
+  button_.tick();
   input_.setActive(false);
   clock_.advance(kConfig.debounceMs + 1);
-  button_.update();
+  button_.tick();
   clock_.advance(kConfig.debounceMs + 1);
-  button_.update();
+  button_.tick();
 
   EXPECT_EQ(button_.consumeEvent(), ButtonEvent::SHORT_PRESS);
 }
@@ -73,12 +73,12 @@ TEST_F(ButtonTest, PressHeldForLongPressMsEmitsLongPressWhileHeld) {
 
   input_.setActive(true);
   clock_.advance(kConfig.debounceMs + 1);
-  button_.update();
+  button_.tick();
   clock_.advance(kConfig.debounceMs + 1);
-  button_.update();
+  button_.tick();
 
   clock_.advance(kConfig.longPressMs);
-  button_.update();
+  button_.tick();
 
   EXPECT_EQ(button_.consumeEvent(), ButtonEvent::LONG_PRESS);
 }
@@ -88,18 +88,18 @@ TEST_F(ButtonTest, ReleasingALongPressEmitsNothing) {
 
   input_.setActive(true);
   clock_.advance(kConfig.debounceMs + 1);
-  button_.update();
+  button_.tick();
   clock_.advance(kConfig.debounceMs + 1);
-  button_.update();
+  button_.tick();
   clock_.advance(kConfig.longPressMs);
-  button_.update();
+  button_.tick();
   button_.consumeEvent();
 
   input_.setActive(false);
   clock_.advance(kConfig.debounceMs + 1);
-  button_.update();
+  button_.tick();
   clock_.advance(kConfig.debounceMs + 1);
-  button_.update();
+  button_.tick();
 
   EXPECT_EQ(button_.consumeEvent(), ButtonEvent::NONE);
 }
@@ -109,32 +109,32 @@ TEST_F(ButtonTest, LongPressEmitsLongPressOnlyOnce) {
 
   input_.setActive(true);
   clock_.advance(kConfig.debounceMs + 1);
-  button_.update();
+  button_.tick();
   clock_.advance(kConfig.debounceMs + 1);
-  button_.update();
+  button_.tick();
   clock_.advance(kConfig.longPressMs);
-  button_.update();
+  button_.tick();
   button_.consumeEvent();
 
   clock_.advance(kConfig.debounceMs + 1);
-  button_.update();
+  button_.tick();
 
   EXPECT_EQ(button_.consumeEvent(), ButtonEvent::NONE);
 }
 
-TEST_F(ButtonTest, ApplyConfigAppliesOnTheNextUpdate) {
+TEST_F(ButtonTest, ApplyConfigAppliesOnTheNextTick) {
   button_.begin();
 
   input_.setActive(true);
   clock_.advance(kConfig.debounceMs + 1);
-  button_.update();
+  button_.tick();
   clock_.advance(kConfig.debounceMs + 1);
-  button_.update();
+  button_.tick();
 
   // A zero long-press threshold makes the press long on the next update --
   // but only if applyConfig has taken effect.
   button_.applyConfig(ButtonConfig{kConfig.debounceMs, 0});
-  button_.update();
+  button_.tick();
 
   EXPECT_EQ(button_.consumeEvent(), ButtonEvent::LONG_PRESS);
 }
@@ -143,25 +143,25 @@ TEST_F(ButtonTest, QuickRepressAfterBootReleaseIsIgnored) {
   input_.setActive(true);
 
   button_.begin();
-  button_.update();
+  button_.tick();
 
   input_.setActive(false);
   clock_.advance(5);
-  button_.update();
+  button_.tick();
 
   input_.setActive(true);
   clock_.advance(1);
-  button_.update();
+  button_.tick();
   clock_.advance(kConfig.debounceMs + 1);
-  button_.update();
+  button_.tick();
   clock_.advance(kConfig.debounceMs + 1);
-  button_.update();
+  button_.tick();
 
   input_.setActive(false);
   clock_.advance(kConfig.debounceMs + 1);
-  button_.update();
+  button_.tick();
   clock_.advance(kConfig.debounceMs + 1);
-  button_.update();
+  button_.tick();
 
   EXPECT_EQ(button_.consumeEvent(), ButtonEvent::NONE);
 }

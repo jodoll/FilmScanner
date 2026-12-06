@@ -29,9 +29,9 @@ TEST_F(NotchSensorTest, ClosedTransitionAfterDebounceEmitsClosedEvent) {
 
   input_.setActive(true);
   clock_.advance(kConfig.debounceMs);
-  notch_.update();
+  notch_.tick();
   clock_.advance(kConfig.debounceMs);
-  notch_.update();
+  notch_.tick();
 
   EXPECT_TRUE(notch_.consumeClosedEvent());
 }
@@ -41,13 +41,13 @@ TEST_F(NotchSensorTest, StayingClosedDoesNotRearmTheClosedEvent) {
 
   input_.setActive(true);
   clock_.advance(kConfig.debounceMs);
-  notch_.update();
+  notch_.tick();
   clock_.advance(kConfig.debounceMs);
-  notch_.update();
+  notch_.tick();
   notch_.consumeClosedEvent();
 
   clock_.advance(kConfig.debounceMs);
-  notch_.update();
+  notch_.tick();
 
   EXPECT_FALSE(notch_.consumeClosedEvent());
 }
@@ -57,14 +57,14 @@ TEST_F(NotchSensorTest, BounceShorterThanTheDebounceWindowEmitsNothing) {
 
   input_.setActive(true);
   clock_.advance(kConfig.debounceMs - 1);
-  notch_.update();
+  notch_.tick();
 
   input_.setActive(false);
   clock_.advance(1);
-  notch_.update();
+  notch_.tick();
 
   clock_.advance(kConfig.debounceMs);
-  notch_.update();
+  notch_.tick();
 
   EXPECT_FALSE(notch_.consumeClosedEvent());
   EXPECT_FALSE(notch_.consumeOpenEvent());
@@ -75,16 +75,16 @@ TEST_F(NotchSensorTest, OpenTransitionAfterDebounceEmitsOpenEvent) {
 
   input_.setActive(true);
   clock_.advance(kConfig.debounceMs);
-  notch_.update();
+  notch_.tick();
   clock_.advance(kConfig.debounceMs);
-  notch_.update();
+  notch_.tick();
   notch_.consumeClosedEvent();
 
   input_.setActive(false);
   clock_.advance(kConfig.debounceMs);
-  notch_.update();
+  notch_.tick();
   clock_.advance(kConfig.debounceMs);
-  notch_.update();
+  notch_.tick();
 
   EXPECT_TRUE(notch_.consumeOpenEvent());
 }
@@ -94,20 +94,20 @@ TEST_F(NotchSensorTest, StayingOpenDoesNotRearmTheOpenEvent) {
 
   input_.setActive(true);
   clock_.advance(kConfig.debounceMs);
-  notch_.update();
+  notch_.tick();
   clock_.advance(kConfig.debounceMs);
-  notch_.update();
+  notch_.tick();
   notch_.consumeClosedEvent();
 
   input_.setActive(false);
   clock_.advance(kConfig.debounceMs);
-  notch_.update();
+  notch_.tick();
   clock_.advance(kConfig.debounceMs);
-  notch_.update();
+  notch_.tick();
   notch_.consumeOpenEvent();
 
   clock_.advance(kConfig.debounceMs);
-  notch_.update();
+  notch_.tick();
 
   EXPECT_FALSE(notch_.consumeOpenEvent());
 }
@@ -117,23 +117,23 @@ TEST_F(NotchSensorTest, ClosedEventFiresAgainAfterTheNotchOpens) {
 
   input_.setActive(true);
   clock_.advance(kConfig.debounceMs);
-  notch_.update();
+  notch_.tick();
   clock_.advance(kConfig.debounceMs);
-  notch_.update();
+  notch_.tick();
   notch_.consumeClosedEvent();
 
   input_.setActive(false);
   clock_.advance(kConfig.debounceMs);
-  notch_.update();
+  notch_.tick();
   clock_.advance(kConfig.debounceMs);
-  notch_.update();
+  notch_.tick();
   notch_.consumeOpenEvent();
 
   input_.setActive(true);
   clock_.advance(kConfig.debounceMs);
-  notch_.update();
+  notch_.tick();
   clock_.advance(kConfig.debounceMs);
-  notch_.update();
+  notch_.tick();
 
   EXPECT_TRUE(notch_.consumeClosedEvent());
 }
@@ -143,9 +143,9 @@ TEST_F(NotchSensorTest, NotchClosedAtBootEmitsNoClosedEvent) {
   notch_.begin();
 
   clock_.advance(kConfig.debounceMs);
-  notch_.update();
+  notch_.tick();
   clock_.advance(kConfig.debounceMs);
-  notch_.update();
+  notch_.tick();
 
   EXPECT_FALSE(notch_.consumeClosedEvent());
 }
@@ -156,10 +156,10 @@ TEST_F(NotchSensorTest, OpenShortlyAfterBootIsDebouncedFromTheChange) {
 
   input_.setActive(false);
   clock_.advance(3);
-  notch_.update();
+  notch_.tick();
 
   clock_.advance(kConfig.debounceMs - 3);
-  notch_.update();
+  notch_.tick();
 
   EXPECT_FALSE(notch_.consumeOpenEvent());
 }
@@ -168,17 +168,17 @@ TEST_F(NotchSensorTest, ApplyConfigRestartsTheDebounceWindow) {
   notch_.begin();
 
   input_.setActive(true);
-  notch_.update();
+  notch_.tick();
 
   clock_.advance(5);
   notch_.applyConfig(kConfig);
 
   clock_.advance(5);
-  notch_.update();
+  notch_.tick();
   notch_.consumeClosedEvent();
 
   clock_.advance(5);
-  notch_.update();
+  notch_.tick();
 
   EXPECT_TRUE(notch_.consumeClosedEvent());
 }

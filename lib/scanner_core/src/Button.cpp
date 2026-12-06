@@ -8,7 +8,7 @@ Button::Button(IInput& input, const ButtonConfig& config, IClock& clock)
 // Does not adopt the level: a contact held at boot must not look like a press.
 void Button::begin() { isIgnoringBootContact_ = input_.read(); }
 
-void Button::update() {
+void Button::tick() {
   const bool isLevelActive = input_.read();
   const uint32_t now = clock_.nowMs();
 

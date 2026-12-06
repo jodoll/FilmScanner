@@ -67,18 +67,18 @@ TEST_F(StepperMotionControllerTest, ApplyOffsetWithNegativeOffsetMovesBackward) 
   EXPECT_EQ(negativeOffsetMotor.target_, kNegativeOffsetConfig.offsetSteps);
 }
 
-TEST_F(StepperMotionControllerTest, PollRunsTheMotorWhileEnabled) {
+TEST_F(StepperMotionControllerTest, TickAdvancesTheMotorWhileEnabled) {
   controller_.enable();
 
-  controller_.poll();
+  controller_.tick();
 
-  EXPECT_EQ(motor_.runCalls_, 1);
+  EXPECT_EQ(motor_.tickCalls_, 1);
 }
 
-TEST_F(StepperMotionControllerTest, PollDoesNotRunTheMotorWhileDisabled) {
-  controller_.poll();
+TEST_F(StepperMotionControllerTest, TickDoesNotAdvanceTheMotorWhileDisabled) {
+  controller_.tick();
 
-  EXPECT_EQ(motor_.runCalls_, 0);
+  EXPECT_EQ(motor_.tickCalls_, 0);
 }
 
 TEST_F(StepperMotionControllerTest, StartSeekWithZeroBudgetMovesUnlimited) {

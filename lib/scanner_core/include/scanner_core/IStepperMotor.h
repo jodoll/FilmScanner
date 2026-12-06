@@ -15,7 +15,7 @@ class IStepperMotor {
   virtual void setAcceleration(uint16_t stepsPerSecond2) = 0;
   virtual void moveTo(int32_t absolutePosition) = 0;
   virtual void moveBy(int32_t steps) = 0;
-  virtual void run() = 0;   // generate pulses as needed
+  virtual void tick() = 0;  // generate pulses as needed
   virtual void stop() = 0;  // decelerate to rest
   virtual void halt() = 0;  // stop issuing pulses immediately
   virtual int32_t position() const = 0;

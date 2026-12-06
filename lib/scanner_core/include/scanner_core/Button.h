@@ -16,7 +16,7 @@ class Button {
   Button(IInput& input, const ButtonConfig& config, IClock& clock);
 
   void begin();
-  void update();
+  void tick();
   void applyConfig(const ButtonConfig& config);
   ButtonEvent consumeEvent();
 

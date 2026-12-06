@@ -22,7 +22,7 @@ class IMotionController {
   virtual void disable() = 0;
 
   virtual void applyConfig(const MotionConfig& config) = 0;
-  virtual void poll() = 0;  // generate pulses as needed
+  virtual void tick() = 0;  // generate pulses as needed
 
   virtual bool isMoving() const = 0;
   virtual bool isEnabled() const = 0;

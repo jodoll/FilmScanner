@@ -32,10 +32,10 @@ TEST_F(ControllerTest, BeginCompletesBootAndIdlesTheMotor) {
   EXPECT_EQ(motion_.idleCalls_, 1);
 }
 
-TEST_F(ControllerTest, TickPollsMotion) {
+TEST_F(ControllerTest, TickAdvancesMotion) {
   controller_.tick();
 
-  EXPECT_EQ(motion_.pollCalls_, 1);
+  EXPECT_EQ(motion_.tickCalls_, 1);
 }
 
 TEST_F(ControllerTest, TickSamplesNotchSensor) {

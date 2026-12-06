@@ -22,7 +22,7 @@ class StepperMotionController : public IMotionController {
   void disable() override;
 
   void applyConfig(const MotionConfig& config) override;
-  void poll() override;
+  void tick() override;
 
   bool isMoving() const override;
   bool isEnabled() const override;

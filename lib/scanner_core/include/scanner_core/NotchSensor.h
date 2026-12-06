@@ -14,7 +14,7 @@ class NotchSensor {
   NotchSensor(IInput& input, const NotchConfig& config, IClock& clock);
 
   void begin();
-  void update();
+  void tick();
   void applyConfig(const NotchConfig& config);
   bool consumeClosedEvent();
   bool consumeOpenEvent();

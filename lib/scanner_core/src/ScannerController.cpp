@@ -12,8 +12,8 @@ void ScannerController::begin() {
 }
 
 void ScannerController::tick() {
-  notch_.update();
-  motion_.poll();
+  notch_.tick();
+  motion_.tick();
 }
 
 State ScannerController::state() const { return machine_.state(); }
