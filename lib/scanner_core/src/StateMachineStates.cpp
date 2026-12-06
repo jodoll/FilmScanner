@@ -226,7 +226,7 @@ class JogState : public StateNode {
  public:
   JogState() : StateNode(State::JOG) {}
 
-  Transition transitionFor(EventId event, StateView view) const override {
+  Transition transitionFor(EventId event, StateView) const override {
     switch (event) {
       case EventId::MOTION_COMPLETED:
         return accepted(State::IDLE, Mode::NONE, Announcement::JOG_DONE);
