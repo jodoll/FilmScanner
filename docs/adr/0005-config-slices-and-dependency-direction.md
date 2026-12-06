@@ -51,12 +51,11 @@ Dependency rules:
 
 1. `ConfigManager` owns exactly one `Config` instance for the lifetime of the
    program. It handles load, save, reset, key lookup, validation and persistence.
-2. Components receive only the slice they need, by `const&`:
-   - `NotchSensor(IInput&, const InputConfig&)`
-   - `Button(IInput&, const InputConfig&)`
-   - `Camera(IOutput& focus, IOutput& shutter, const CameraConfig&)`
-   - `MotionController(IStepperMotor&, const MotionConfig&)`
-   - `ScannerController(..., const RunConfig&, ...)`
+2. Components receive only the slice they need, by `const&`: `NotchSensor` and
+   `Button` take their input slice, `Camera` its camera slice,
+   `StepperMotionController` its motion slice and `ScannerController` its run
+   slice. Hardware dependencies such as inputs, outputs, clocks and motors are
+   passed separately from the config.
 3. No component includes `ConfigManager.h` or receives a `ConfigManager&`.
 4. Components read their slice when they need the value. Live `SET` changes are
    therefore visible on the next use without setters or callbacks.

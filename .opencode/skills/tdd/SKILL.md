@@ -59,6 +59,31 @@ they ever differ, that document wins.
 
 One behavior per loop. Do not batch tests, and do not batch code.
 
+## Behavior-preserving refactors
+
+A refactor changes structure, not behavior. When the implementation must change
+but the observable behavior must not, do it in stages that each leave the suite
+green:
+
+1. **Set the stage.** Introduce the new structure alongside the old one and let
+   the tests exercise it, but do not let it drive behavior yet. Green shows the
+   new structure is inert or equivalent to what already exists, so it cannot
+   explain a later change.
+2. **Switch.** Move the implementation onto the new structure while the old
+   prerequisites stay in place. Green shows the new path produces the same
+   observable behavior as the old one.
+3. **Remove the old prerequisite.** Delete what the switch made unnecessary.
+   Green shows it really was unused.
+4. **Clean up the scaffolding.** Drop temporary adapters, leftover parameters
+   and any code that only existed to keep the old path alive. Run the suite
+   again.
+
+Run the tests after every stage. A red suite means behavior changed: stop and
+restore the previous green state rather than adjusting the tests to fit. Do not
+collapse stages to save time; the green checkpoints are what make the refactor
+safe. This is not a red-green loop: the existing tests stay as the
+specification, and no stage adds a new assertion.
+
 ## Worked example
 
 Behavior: `bootCompleted()` moves the machine from `BOOT` to `IDLE`
