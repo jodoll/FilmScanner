@@ -38,6 +38,15 @@ TEST_F(ControllerTest, ShortPressInIdleEntersSeek) {
   EXPECT_EQ(controller_.state(), State::SEEK);
 }
 
+TEST_F(ControllerTest, ShortPressInIdleStartsTheSeek) {
+  controller_.begin();
+  button_.setEvent(ButtonEvent::SHORT_PRESS);
+
+  controller_.tick();
+
+  EXPECT_EQ(motion_.seekCalls_, 1);
+}
+
 TEST_F(ControllerTest, LongPressInIdleEntersSeek) {
   controller_.begin();
   button_.setEvent(ButtonEvent::LONG_PRESS);

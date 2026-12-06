@@ -24,6 +24,8 @@ class ScannerController {
 
  private:
   void handleButtonEvent(ButtonEvent event);
+  void applyResult(const Result& result);
+  void runEntryActions(State state);
 
   IMotionController& motion_;
   INotchSensor& notch_;
