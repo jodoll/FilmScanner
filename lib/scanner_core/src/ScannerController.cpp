@@ -17,6 +17,11 @@ void ScannerController::tick() {
   button_.tick();
   motion_.tick();
   camera_.tick();
+
+  if (button_.consumeEvent() == ButtonEvent::SHORT_PRESS &&
+      machine_.state() == State::IDLE) {
+    machine_.buttonPressedShort();
+  }
 }
 
 State ScannerController::state() const { return machine_.state(); }

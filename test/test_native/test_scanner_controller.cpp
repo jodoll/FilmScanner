@@ -62,7 +62,8 @@ TEST_F(ControllerTest, TickSamplesNotchSensor) {
   EXPECT_TRUE(notch_.consumeClosedEvent());
 }
 
-TEST_F(ControllerTest, TickSamplesButton) {
+TEST_F(ControllerTest, ShortPressInIdleEntersSeek) {
+  controller_.begin();
   button_.begin();
   buttonInput_.setActive(true);
 
@@ -77,7 +78,7 @@ TEST_F(ControllerTest, TickSamplesButton) {
   clock_.advance(kButtonConfig.debounceMs + 1);
   controller_.tick();
 
-  EXPECT_EQ(button_.consumeEvent(), ButtonEvent::SHORT_PRESS);
+  EXPECT_EQ(controller_.state(), State::SEEK);
 }
 
 TEST_F(ControllerTest, TickAdvancesTheCamera) {
