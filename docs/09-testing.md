@@ -182,9 +182,10 @@ including its boundaries and error paths.
   the override; stop versus halt; completion. See
   [03-architecture.md §7.5](03-architecture.md#75-imotioncontroller-and-steppermotioncontroller).
 - **State machine** — every transition in
-  [03-architecture.md §6.1](03-architecture.md#61-events-and-transitions), every
-  guard and rejection, every stop reason, every announcement bit, and mode
-  memory. It is pure, so these tests use no fakes and no clock.
+  [03-architecture.md §6.1](03-architecture.md#61-events-and-transitions), the
+  button mapping in [§6.5](03-architecture.md#65-button-handling), every guard
+  and rejection, every stop reason, every announcement bit, and mode memory. It
+  is pure, so these tests use no fakes and no clock.
 - **Main loop** — `MainLoop`: each iteration advances the notch sensor, button,
   motion controller and camera exactly once, then the controller; the camera is
   advanced in every state. See

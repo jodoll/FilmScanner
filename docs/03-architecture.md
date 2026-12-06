@@ -362,7 +362,8 @@ exhausted in `SEEK`.
 ### 6.5 Button handling
 
 `Button` produces `SHORT_PRESS` on release (< 2 s) or `LONG_PRESS` at the 2 s
-mark while held. `ScannerController` maps it:
+mark while held. `ScannerController` forwards the event unchanged; the
+`StateMachine` maps it:
 
 | State / mode | Short | Long |
 |---|---|---|
@@ -374,9 +375,12 @@ mark while held. `ScannerController` maps it:
 | `stopRequested == true` | ignored | abort |
 | `BOOT` | ignored | ignored |
 
-In `IDLE`/`FAULT` the controller calls `buttonPressedShort()` /
-`buttonPressedLong()`. In every other row it calls `stop()` for a short press and
-`abort()` for a long press.
+`ScannerController` forwards `SHORT_PRESS` and `LONG_PRESS` to
+`buttonPressedShort()` / `buttonPressedLong()`. The machine maps them per state:
+start a run in `IDLE`/`FAULT`; the `STOP` transition for a short press and the
+`ABORT` transition for a long press in every active state; ignore them in
+`BOOT`. A short press while a stop is already pending in `RUN` changes nothing;
+the frame still finishes.
 
 A contact held at power-on is ignored until released. There is no level mode and
 no auto-start at boot.
