@@ -11,29 +11,30 @@ bool hasReached(uint32_t now, uint32_t deadline) {
 
 }  // namespace
 
-Camera::Camera(IOutput& focus, IOutput& shutter, const CameraConfig& config)
-    : focus_(focus), shutter_(shutter), config_(config) {}
+Camera::Camera(IOutput& focus, IOutput& shutter, const CameraConfig& config,
+               IClock& clock)
+    : focus_(focus), shutter_(shutter), config_(config), clock_(clock) {}
 
-void Camera::start(uint32_t now) {
+void Camera::start() {
   phase_ = CameraPhase::SETTLE;
-  deadlineMs_ = now + config_.settleMs;
+  deadlineMs_ = clock_.nowMs() + config_.settleMs;
   isDonePending_ = false;
   isPulseAborted_ = false;
 }
 
-void Camera::tick(uint32_t now) {
-  if (!hasReached(now, deadlineMs_)) {
+void Camera::tick() {
+  if (!hasReached(clock_.nowMs(), deadlineMs_)) {
     return;
   }
   switch (phase_) {
     case CameraPhase::SETTLE:
-      beginFocus(now);
+      beginFocus();
       break;
     case CameraPhase::FOCUS:
-      beginShutterPulse(now);
+      beginShutterPulse();
       break;
     case CameraPhase::SHUTTER:
-      endShutterPulse(now);
+      endShutterPulse();
       break;
     case CameraPhase::POST:
       completeSequence();
@@ -44,19 +45,19 @@ void Camera::tick(uint32_t now) {
   }
 }
 
-void Camera::beginFocus(uint32_t now) {
+void Camera::beginFocus() {
   focus_.write(true);
   phase_ = CameraPhase::FOCUS;
-  deadlineMs_ = now + config_.focusMs;
+  deadlineMs_ = clock_.nowMs() + config_.focusMs;
 }
 
-void Camera::beginShutterPulse(uint32_t now) {
+void Camera::beginShutterPulse() {
   shutter_.write(true);
   phase_ = CameraPhase::SHUTTER;
-  deadlineMs_ = now + config_.shutterMs;
+  deadlineMs_ = clock_.nowMs() + config_.shutterMs;
 }
 
-void Camera::endShutterPulse(uint32_t now) {
+void Camera::endShutterPulse() {
   focus_.write(false);
   shutter_.write(false);
   if (isPulseAborted_) {
@@ -64,7 +65,7 @@ void Camera::endShutterPulse(uint32_t now) {
     return;
   }
   phase_ = CameraPhase::POST;
-  deadlineMs_ = now + config_.postShotMs;
+  deadlineMs_ = clock_.nowMs() + config_.postShotMs;
 }
 
 void Camera::completeSequence() {
