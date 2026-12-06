@@ -370,6 +370,134 @@ TEST(StateMachineBoot, LongPressInBootIsRejected) {
   EXPECT_EQ(result.announcements, static_cast<uint16_t>(Announcement::NONE));
 }
 
+struct RunShortPressCase {
+  const char* name;
+  StateMachine (*makeMachine)();
+};
+
+class RunShortPress : public ::testing::TestWithParam<RunShortPressCase> {};
+
+TEST_P(RunShortPress, LatchesStopAndFinishesTheFrame) {
+  StateMachine machine = GetParam().makeMachine();
+  const State current = machine.state();
+
+  const Result result = machine.buttonPressedShort();
+
+  EXPECT_EQ(result.state, current);
+  EXPECT_EQ(machine.state(), current);
+  EXPECT_EQ(machine.mode(), Mode::RUN);
+  EXPECT_TRUE(machine.stopRequested());
+  EXPECT_EQ(result.error, ErrorCode::NONE);
+  EXPECT_EQ(result.reason, StopReason::NONE);
+  EXPECT_EQ(result.announcements, static_cast<uint16_t>(Announcement::NONE));
+}
+
+INSTANTIATE_TEST_SUITE_P(
+    InEveryRunState, RunShortPress,
+    ::testing::Values(RunShortPressCase{"Seek", &inSeek},
+                      RunShortPressCase{"Stopping", &inStopping},
+                      RunShortPressCase{"Offset", &inOffset},
+                      RunShortPressCase{"Camera", &inCameraRun}),
+    [](const ::testing::TestParamInfo<RunShortPressCase>& info) {
+      return info.param.name;
+    });
+
+struct ImmediateStopCase {
+  const char* name;
+  StateMachine (*makeMachine)();
+  Announcement announcement;
+};
+
+class ShortPressStopsNow : public ::testing::TestWithParam<ImmediateStopCase> {};
+
+TEST_P(ShortPressStopsNow, EndsTheActivityImmediately) {
+  StateMachine machine = GetParam().makeMachine();
+
+  const Result result = machine.buttonPressedShort();
+
+  ASSERT_EQ(result.state, State::IDLE);
+  EXPECT_EQ(machine.state(), State::IDLE);
+  EXPECT_EQ(machine.mode(), Mode::NONE);
+  EXPECT_FALSE(machine.stopRequested());
+  EXPECT_EQ(result.error, ErrorCode::NONE);
+  EXPECT_EQ(result.reason, StopReason::REQUEST);
+  EXPECT_EQ(result.announcements,
+            static_cast<uint16_t>(GetParam().announcement));
+}
+
+INSTANTIATE_TEST_SUITE_P(
+    InSingleJogAndShoot, ShortPressStopsNow,
+    ::testing::Values(
+        ImmediateStopCase{"SingleSeek", &inSingleSeek,
+                          Announcement::STEP_STOPPED},
+        ImmediateStopCase{"SingleStopping", &inSingleStopping,
+                          Announcement::STEP_STOPPED},
+        ImmediateStopCase{"SingleOffset", &inSingleOffset,
+                          Announcement::STEP_STOPPED},
+        ImmediateStopCase{"SingleCamera", &inSingleCamera,
+                          Announcement::STEP_STOPPED},
+        ImmediateStopCase{"Jog", &inJog, Announcement::JOG_STOPPED},
+        ImmediateStopCase{"Shoot", &inCamera, Announcement::SHOT_STOPPED}),
+    [](const ::testing::TestParamInfo<ImmediateStopCase>& info) {
+      return info.param.name;
+    });
+
+struct LongPressCase {
+  const char* name;
+  StateMachine (*makeMachine)();
+  Announcement announcement;
+};
+
+class LongPressAborts : public ::testing::TestWithParam<LongPressCase> {};
+
+TEST_P(LongPressAborts, AbortsTheActivity) {
+  StateMachine machine = GetParam().makeMachine();
+
+  const Result result = machine.buttonPressedLong();
+
+  ASSERT_EQ(result.state, State::IDLE);
+  EXPECT_EQ(machine.state(), State::IDLE);
+  EXPECT_EQ(machine.mode(), Mode::NONE);
+  EXPECT_FALSE(machine.stopRequested());
+  EXPECT_EQ(result.error, ErrorCode::NONE);
+  EXPECT_EQ(result.reason, StopReason::ABORT);
+  EXPECT_EQ(result.announcements,
+            static_cast<uint16_t>(GetParam().announcement));
+}
+
+INSTANTIATE_TEST_SUITE_P(
+    InEveryActiveState, LongPressAborts,
+    ::testing::Values(
+        LongPressCase{"Seek", &inSeek, Announcement::RUN_STOPPED},
+        LongPressCase{"Stopping", &inStopping, Announcement::RUN_STOPPED},
+        LongPressCase{"Offset", &inOffset, Announcement::RUN_STOPPED},
+        LongPressCase{"Camera", &inCameraRun, Announcement::RUN_STOPPED},
+        LongPressCase{"SingleSeek", &inSingleSeek, Announcement::STEP_STOPPED},
+        LongPressCase{"SingleStopping", &inSingleStopping,
+                      Announcement::STEP_STOPPED},
+        LongPressCase{"SingleOffset", &inSingleOffset,
+                      Announcement::STEP_STOPPED},
+        LongPressCase{"SingleCamera", &inSingleCamera,
+                      Announcement::STEP_STOPPED},
+        LongPressCase{"Jog", &inJog, Announcement::JOG_STOPPED},
+        LongPressCase{"Shoot", &inCamera, Announcement::SHOT_STOPPED}),
+    [](const ::testing::TestParamInfo<LongPressCase>& info) {
+      return info.param.name;
+    });
+
+TEST(StateMachineSeek, ShortPressWhileStopPendingChangesNothing) {
+  StateMachine machine = inSeek();
+  machine.buttonPressedShort();
+
+  const Result result = machine.buttonPressedShort();
+
+  EXPECT_EQ(result.state, State::SEEK);
+  EXPECT_EQ(machine.state(), State::SEEK);
+  EXPECT_TRUE(machine.stopRequested());
+  EXPECT_EQ(result.error, ErrorCode::NONE);
+  EXPECT_EQ(result.announcements, static_cast<uint16_t>(Announcement::NONE));
+}
+
 TEST(StateMachineIdle, StopInIdleStaysIdle) {
   StateMachine machine = inIdle();
 

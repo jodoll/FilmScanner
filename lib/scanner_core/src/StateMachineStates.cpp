@@ -103,8 +103,10 @@ Transition SeekState::transitionFor(EventId event, StateView view) const {
                             ErrorCode::MOTION_TIMEOUT);
       }
       return noTransition();
+    case EventId::BUTTON_SHORT:
     case EventId::STOP:
       return stopTransition(view);
+    case EventId::BUTTON_LONG:
     case EventId::ABORT:
       return abortTransition(view.mode);
     case EventId::DRIVER_FAULT:
@@ -127,8 +129,10 @@ Transition StoppingState::transitionFor(EventId event, StateView view) const {
   switch (event) {
     case EventId::MOTION_COMPLETED:
       return accepted(State::OFFSET, view.mode, Announcement::NONE);
+    case EventId::BUTTON_SHORT:
     case EventId::STOP:
       return stopTransition(view);
+    case EventId::BUTTON_LONG:
     case EventId::ABORT:
       return abortTransition(view.mode);
     case EventId::DRIVER_FAULT:
@@ -151,8 +155,10 @@ Transition OffsetState::transitionFor(EventId event, StateView view) const {
   switch (event) {
     case EventId::MOTION_COMPLETED:
       return accepted(State::CAMERA, view.mode, Announcement::FRAME_STARTED);
+    case EventId::BUTTON_SHORT:
     case EventId::STOP:
       return stopTransition(view);
+    case EventId::BUTTON_LONG:
     case EventId::ABORT:
       return abortTransition(view.mode);
     case EventId::DRIVER_FAULT:
@@ -179,12 +185,14 @@ Transition CameraState::transitionFor(EventId event, StateView view) const {
   switch (event) {
     case EventId::PICTURE_TAKEN:
       return pictureTakenTransition(view);
+    case EventId::BUTTON_SHORT:
     case EventId::STOP:
       if (view.mode == Mode::SHOOT) {
         return accepted(State::IDLE, Mode::NONE, Announcement::SHOT_STOPPED,
                         StopReason::REQUEST);
       }
       return stopTransition(view);
+    case EventId::BUTTON_LONG:
     case EventId::ABORT:
       return abortTransition(view.mode);
     case EventId::DRIVER_FAULT:
@@ -230,9 +238,11 @@ class JogState : public StateNode {
     switch (event) {
       case EventId::MOTION_COMPLETED:
         return accepted(State::IDLE, Mode::NONE, Announcement::JOG_DONE);
+      case EventId::BUTTON_SHORT:
       case EventId::STOP:
         return accepted(State::IDLE, Mode::NONE, Announcement::JOG_STOPPED,
                         StopReason::REQUEST);
+      case EventId::BUTTON_LONG:
       case EventId::ABORT:
         return accepted(State::IDLE, Mode::NONE, Announcement::JOG_STOPPED,
                         StopReason::ABORT);
