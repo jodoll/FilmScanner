@@ -221,7 +221,7 @@ pipelines:
 - The core may use `int32_t`, `uint32_t`, `uint16_t`, `uint8_t`, `enum class`,
   fixed arrays, and simple structs. Nothing else from Arduino.
 - The HAL may use Arduino APIs, but must be thin and dumb.
-- The main loop must stay fast; `motion.poll()` is called every iteration.
+- The main loop must stay fast; `MainLoop` advances `motion` every iteration.
 - Use `F()` for constant strings in the HAL. Core logging uses fixed buffers.
 
 Full rules: [docs/04-code-style.md](docs/04-code-style.md).

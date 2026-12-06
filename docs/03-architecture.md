@@ -27,10 +27,12 @@
 │  StateMachine  (pure activity FSM; no project dependencies)  │
 │  ScannerController  (orchestrator: entry/exit, timing,       │
 │                      counters, protocol events)              │
+│  MainLoop  (per-iteration sequence)                          │
 │  IMotionController, StepperMotionController                  │
 │  NotchSensor, Button, Camera, StatusLed                      │
 │  Config, ConfigRecord, ConfigManager, Logger, CommandParser  │
 │  interfaces: IClock, IInput, IOutput, IStepperMotor,         │
+│              IButton, INotchSensor, ICamera,                 │
 │              IMotionController, ITmcDriver,                  │
 │              INonVolatileStore, ILogSink, IEventSink,        │
 │              IStatusSink                                     │
@@ -64,9 +66,10 @@ Within the core:
 | `NotchSensor` | Debounce the notch input, expose stable state and one-shot edges; owns `NotchConfig` |
 | `Button` | Debounce the control input, classify short/long press, handle boot-held contact; owns `ButtonConfig` |
 | `Camera` | Focus/shutter pulse sequencer with settle and post-shot delays; abort completes an active pulse; owns `CameraConfig` |
-| `IMotionController` | Activity-level motion interface: seek, offset, jog, stop, halt, idle, maintenance enable/disable, poll |
+| `IMotionController` | Activity-level motion interface: seek, offset, jog, stop, halt, idle, maintenance enable/disable, advance |
 | `StepperMotionController` | `IMotionController` implementation over `IStepperMotor`; owns speeds, acceleration, offset, seek budget, enable/override policy |
 | `ScannerController` | Orchestrator: translates inputs into state-machine calls, runs entry/exit actions, owns timeouts, jog payload, frame counters, protocol events and status |
+| `MainLoop` | One iteration of the core loop: advance the notch sensor, button, motion controller and camera, then the controller. No decisions |
 | `StatusLed` | LED patterns from `State` |
 | `Logger` | Level filtering and fixed-buffer formatting; owns `LogConfig` |
 | `CommandParser` | Parse one ASCII line into a `Command`; pure function |
@@ -83,6 +86,9 @@ pins what each seam is for and the rules that a signature cannot express.
 | `IClock` | `ArduinoClock` | Monotonic milliseconds |
 | `IInput` | `ArduinoInput` | Active-low digital input |
 | `IOutput` | `ArduinoOutput` | Digital output |
+| `IButton` | `Button` | Control-input events; no debounce policy above it |
+| `INotchSensor` | `NotchSensor` | Notch edge events; no debounce policy above it |
+| `ICamera` | `Camera` | Start and abort a photo sequence, one-shot done, phase for `STATUS` |
 | `IStepperMotor` | `AccelStepperMotor` | STEP/DIR pulses, enable, position |
 | `IMotionController` | `StepperMotionController` | Motion in activities; owns units, speeds and the enable policy |
 | `IFaultSource` | Motion hardware adapter | Motion fault state; no configuration or pulses |
@@ -96,6 +102,9 @@ Rules that belong to the seams rather than to a caller:
 
 - `IInput::read()` returns true for the *active* level, so no caller sees
   polarity. The HAL applies `INPUT_PULLUP` and inverts.
+- `MainLoop` advances every time-based component once per iteration through
+  these seams; `ScannerController` consumes their events and never ticks them.
+  The camera is advanced in every state, including `IDLE`.
 - `IFaultSource` reports the motion hardware's fault state. When readback is
   unavailable the source reports no fault, so the firmware relies on the notch
   timeout instead of a fault line. Any motor can supply its own fault source.
@@ -510,16 +519,18 @@ See [ADR-0009](adr/0009-motion-controller-interface.md).
   (`motion.idle()`), and initializes the status deadline from its clock.
 - `applyConfig` stores the `RunConfig` values for the next seek and status
   check.
-- On each tick:
-  1. sample the notch and button inputs;
-  2. advance the motion controller;
-  3. advance the camera (always, so an abort can finish its pulse);
-  4. build at most one event per source and pass it to the machine: button,
-     notch, `motionCompleted()`, `pictureTaken()`, `notchTimedOut()`,
-     `driverFaultDetected()` (fault state from `IFaultSource`);
-  5. apply the `Result`: run exit actions, entry actions, update counters from
-     the announcements, emit protocol events;
-  6. periodic `STATUS`.
+- `MainLoop` advances the notch sensor, button, motion controller and camera,
+  then runs the controller. The camera is advanced in every state, including
+  `IDLE`, so an abort can finish its pulse. The controller owns no scheduling.
+  See [ADR-0012](adr/0012-main-loop-and-controller-test-seams.md).
+- On each tick the controller:
+  1. builds at most one event per source from the events and completions the
+     components produced: button, notch, `motionCompleted()`, `pictureTaken()`,
+     `notchTimedOut()`, `driverFaultDetected()` (fault state from
+     `IFaultSource`);
+  2. applies the `Result`: runs exit actions, entry actions, updates counters
+     from the announcements, emits protocol events;
+  3. runs the periodic `STATUS`.
 - Entry and exit actions are the tables in §6.3. The controller compares
   `previousState` with `result.state`.
 - Announcements are mapped to protocol `Event`s here; the machine never knows
@@ -600,15 +611,15 @@ key and an optional integer; the vocabulary and its arguments are the ones in
   }
   ```
 - No `delay()` anywhere in core.
-- Each controller tick does, in order:
-  1. sample the notch input
-  2. sample the button input
-  3. advance the motion controller
-  4. advance the camera (always, even in `IDLE`, so an abort can finish)
-  5. translate at most one event per source into a state-machine call; fault
-     state comes from `IFaultSource`
-  6. apply the `Result`: exit actions, entry actions, counters, protocol events
-  7. periodic `STATUS` if configured
+- Each main-loop iteration, in order:
+  1. `MainLoop` advances the notch input, the button input, the motion controller
+     and the camera; the camera is advanced in every state, including `IDLE`, so
+     an abort can finish
+  2. the controller translates at most one event per source into a state-machine
+     call (fault state comes from `IFaultSource`), applies the `Result`, and runs
+     the periodic `STATUS` if configured
+  3. the HAL part of `loop()` flushes queued events, polls commands and kicks the
+     watchdog
 - The state machine never sees time. `ScannerController` owns the seek deadline
   and decides when to call `notchTimedOut()`.
 - The main loop then advances the status LED with the controller's state. The

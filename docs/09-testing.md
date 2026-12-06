@@ -116,14 +116,19 @@ and `/1` separately. If `/0` fails, `/1` still runs.
 ## 3. Fakes
 
 Every core interface is replaced by a fake in the native tests: clock, notch and
-button inputs, focus and shutter outputs, stepper motor, motion controller, fault
-source, TMC driver, non-volatile store, and recording log/event/status sinks.
-Keep them in `test/fakes/`.
+button inputs, focus and shutter outputs, notch sensor, button, camera, stepper
+motor, motion controller, fault source, TMC driver, non-volatile store, and
+recording log/event/status sinks. Keep them in `test/fakes/`.
 
-- The pure `StateMachine` needs no fakes at all.
+- The pure `StateMachine` needs no fakes at all, and it stays real inside
+  `ScannerController` so its tests can only set up legal states.
 - `StepperMotionController` is tested against `FakeStepperMotor`.
-- `ScannerController` is tested against `FakeMotionController` plus the real
-  `NotchSensor`, `Button` and `Camera` over `FakeInput`/`FakeOutput`/`FakeClock`.
+- `ScannerController` is tested against fakes for every collaborator it
+  orchestrates (`FakeMotionController`, `FakeButton`, `FakeNotchSensor`,
+  `FakeCamera`). Its tests deliver events and completions and assert the state,
+  the actions and the emitted events, never the collaborators' timing.
+- `MainLoop` is tested against the same fakes: each collaborator is advanced once
+  per iteration, and the controller is advanced after them.
 - No real time and no hardware.
 - A fake records what the core asked for and lets the test drive what happens
   next (`advance(ms)`, `finishMove()`, `setActive()`, `setFault()`).
@@ -180,12 +185,16 @@ including its boundaries and error paths.
   [03-architecture.md §6.1](03-architecture.md#61-events-and-transitions), every
   guard and rejection, every stop reason, every announcement bit, and mode
   memory. It is pure, so these tests use no fakes and no clock.
+- **Main loop** — `MainLoop`: each iteration advances the notch sensor, button,
+  motion controller and camera exactly once, then the controller; the camera is
+  advanced in every state. See
+  [03-architecture.md §8](03-architecture.md#8-timing-model).
 - **Orchestration** — `ScannerController`: the entry and exit actions in
   [03-architecture.md §6.3](03-architecture.md#63-entry-and-exit-actions), the
   announcement-to-event mapping, counters, deadlines, fault polling through a
-  fake `IFaultSource` and the snapshot. Use `FakeMotionController` for motion;
-  the controller has no driver dependency and no raw log sink. Keep the other
-  collaborators real over fakes.
+  fake `IFaultSource` and the snapshot. Use fakes for the other interface
+  collaborators and keep the `StateMachine` real; the controller has no driver
+  dependency and no raw log sink.
 - **Config push** — `ConfigManager`: a valid set pushes to exactly one consumer,
   a rejected set leaves the aggregate and every consumer unchanged, `begin()`
   and `reset()` push all slices, `save()` serialises the aggregate, and
