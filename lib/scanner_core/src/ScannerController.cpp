@@ -17,13 +17,15 @@ void ScannerController::tick() {
 }
 
 void ScannerController::handleButtonEvent(ButtonEvent event) {
-  if (event == ButtonEvent::NONE || machine_.state() != State::IDLE) {
-    return;
-  }
-  if (event == ButtonEvent::SHORT_PRESS) {
-    machine_.buttonPressedShort();
-  } else {
-    machine_.buttonPressedLong();
+  switch (event) {
+    case ButtonEvent::SHORT_PRESS:
+      machine_.buttonPressedShort();
+      break;
+    case ButtonEvent::LONG_PRESS:
+      machine_.buttonPressedLong();
+      break;
+    case ButtonEvent::NONE:
+      break;
   }
 }
 
