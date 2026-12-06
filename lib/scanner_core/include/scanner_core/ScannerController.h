@@ -23,6 +23,8 @@ class ScannerController {
   State state() const;
 
  private:
+  void handleButtonEvent(ButtonEvent event);
+
   IMotionController& motion_;
   NotchSensor& notch_;
   Button& button_;

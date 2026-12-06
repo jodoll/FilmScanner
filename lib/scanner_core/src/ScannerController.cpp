@@ -18,9 +18,17 @@ void ScannerController::tick() {
   motion_.tick();
   camera_.tick();
 
-  if (button_.consumeEvent() == ButtonEvent::SHORT_PRESS &&
-      machine_.state() == State::IDLE) {
+  handleButtonEvent(button_.consumeEvent());
+}
+
+void ScannerController::handleButtonEvent(ButtonEvent event) {
+  if (event == ButtonEvent::NONE || machine_.state() != State::IDLE) {
+    return;
+  }
+  if (event == ButtonEvent::SHORT_PRESS) {
     machine_.buttonPressedShort();
+  } else {
+    machine_.buttonPressedLong();
   }
 }
 

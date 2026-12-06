@@ -81,6 +81,22 @@ TEST_F(ControllerTest, ShortPressInIdleEntersSeek) {
   EXPECT_EQ(controller_.state(), State::SEEK);
 }
 
+TEST_F(ControllerTest, LongPressInIdleEntersSeek) {
+  controller_.begin();
+  button_.begin();
+  buttonInput_.setActive(true);
+
+  clock_.advance(kButtonConfig.debounceMs + 1);
+  controller_.tick();
+  clock_.advance(kButtonConfig.debounceMs + 1);
+  controller_.tick();
+
+  clock_.advance(kButtonConfig.longPressMs);
+  controller_.tick();
+
+  EXPECT_EQ(controller_.state(), State::SEEK);
+}
+
 TEST_F(ControllerTest, TickAdvancesTheCamera) {
   camera_.start();
 
