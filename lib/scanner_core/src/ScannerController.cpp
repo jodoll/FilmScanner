@@ -6,12 +6,12 @@ ScannerController::ScannerController(IMotionController& motion,
                                      NotchSensor& notch)
     : motion_(motion), notch_(notch) {}
 
-void ScannerController::begin(uint32_t) {
+void ScannerController::begin() {
   machine_.bootCompleted();
   motion_.idle();
 }
 
-void ScannerController::tick(uint32_t) {
+void ScannerController::tick() {
   notch_.update();
   motion_.poll();
 }

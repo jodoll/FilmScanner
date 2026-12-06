@@ -14,8 +14,8 @@ class ScannerController {
  public:
   ScannerController(IMotionController& motion, NotchSensor& notch);
 
-  void begin(uint32_t now);
-  void tick(uint32_t now);
+  void begin();
+  void tick();
 
   State state() const;
 

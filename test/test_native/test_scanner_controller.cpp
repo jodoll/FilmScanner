@@ -26,14 +26,14 @@ TEST_F(ControllerTest, StartsInBootUntilBeginCompletes) {
 }
 
 TEST_F(ControllerTest, BeginCompletesBootAndIdlesTheMotor) {
-  controller_.begin(0);
+  controller_.begin();
 
   EXPECT_EQ(controller_.state(), State::IDLE);
   EXPECT_EQ(motion_.idleCalls_, 1);
 }
 
 TEST_F(ControllerTest, TickPollsMotion) {
-  controller_.tick(0);
+  controller_.tick();
 
   EXPECT_EQ(motion_.pollCalls_, 1);
 }
@@ -43,9 +43,9 @@ TEST_F(ControllerTest, TickSamplesNotchSensor) {
   notchInput_.setActive(true);
 
   clock_.advance(kNotchConfig.debounceMs);
-  controller_.tick(clock_.nowMs());
+  controller_.tick();
   clock_.advance(kNotchConfig.debounceMs);
-  controller_.tick(clock_.nowMs());
+  controller_.tick();
 
   EXPECT_TRUE(notch_.consumeClosedEvent());
 }
