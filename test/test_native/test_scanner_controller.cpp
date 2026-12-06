@@ -3,6 +3,8 @@
 #include "fakes/FakeClock.h"
 #include "fakes/FakeInput.h"
 #include "fakes/FakeMotionController.h"
+#include "scanner_core/Button.h"
+#include "scanner_core/ButtonConfig.h"
 #include "scanner_core/NotchConfig.h"
 #include "scanner_core/NotchSensor.h"
 #include "scanner_core/ScannerController.h"
@@ -11,14 +13,17 @@ namespace scanner {
 namespace {
 
 constexpr NotchConfig kNotchConfig{10};
+constexpr ButtonConfig kButtonConfig{10, 2000};
 
 class ControllerTest : public ::testing::Test {
  protected:
   FakeMotionController motion_;
   FakeInput notchInput_;
+  FakeInput buttonInput_;
   FakeClock clock_;
   NotchSensor notch_{notchInput_, kNotchConfig, clock_};
-  ScannerController controller_{motion_, notch_};
+  Button button_{buttonInput_, kButtonConfig, clock_};
+  ScannerController controller_{motion_, notch_, button_};
 };
 
 TEST_F(ControllerTest, StartsInBootUntilBeginCompletes) {
@@ -48,6 +53,24 @@ TEST_F(ControllerTest, TickSamplesNotchSensor) {
   controller_.tick();
 
   EXPECT_TRUE(notch_.consumeClosedEvent());
+}
+
+TEST_F(ControllerTest, TickSamplesButton) {
+  button_.begin();
+  buttonInput_.setActive(true);
+
+  clock_.advance(kButtonConfig.debounceMs + 1);
+  controller_.tick();
+  clock_.advance(kButtonConfig.debounceMs + 1);
+  controller_.tick();
+
+  buttonInput_.setActive(false);
+  clock_.advance(kButtonConfig.debounceMs + 1);
+  controller_.tick();
+  clock_.advance(kButtonConfig.debounceMs + 1);
+  controller_.tick();
+
+  EXPECT_EQ(button_.consumeEvent(), ButtonEvent::SHORT_PRESS);
 }
 
 }  // namespace
