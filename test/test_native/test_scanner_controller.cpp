@@ -95,6 +95,19 @@ TEST_F(ControllerTest, SingleFrameDoneReportsThePosition) {
   EXPECT_EQ(lastEvent.value, 1358);
 }
 
+TEST_F(ControllerTest, SingleFrameTimeoutReportsTheError) {
+  controller_.begin();
+  ASSERT_EQ(controller_.scanOneFrame(), ErrorCode::NONE);
+
+  clock_.advance(kNotchTimeoutMs);
+  controller_.tick();
+
+  ASSERT_EQ(events_.count(), 1);
+  EXPECT_EQ(events_.at(0).type, EventType::STEP_FAILED);
+  EXPECT_EQ(events_.at(0).code, static_cast<uint8_t>(ErrorCode::NOTCH_TIMEOUT));
+  EXPECT_EQ(controller_.state(), State::IDLE);
+}
+
 TEST_F(ControllerTest, ShortPressInIdleEntersSeek) {
   controller_.begin();
   button_.setEvent(ButtonEvent::SHORT_PRESS);
