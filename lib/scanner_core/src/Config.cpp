@@ -1,0 +1,33 @@
+#include "scanner_core/Config.h"
+
+namespace scanner {
+
+Config defaultConfig() {
+  Config config{};
+  config.driver.microsteps = 16;
+  config.driver.runCurrentMa = 900;
+  config.driver.holdCurrentPercent = 50;
+  config.driver.stealthChop = 1;
+
+  config.motion.seekSpeed = 400;
+  config.motion.acceleration = 2000;
+  config.motion.jogSpeed = 200;
+  config.motion.offsetSteps = 0;
+  config.motion.maxSeekSteps = 0;
+
+  config.notch.debounceMs = 10;
+  config.button.debounceMs = 20;
+  config.button.longPressMs = 2000;
+  config.run.notchTimeoutMs = 15000;
+  config.run.statusPeriodMs = 0;
+
+  config.camera.settleMs = 200;
+  config.camera.focusMs = 300;
+  config.camera.shutterMs = 150;
+  config.camera.postShotMs = 300;
+
+  config.log.level = static_cast<uint8_t>(LogLevel::INFO);
+  return config;
+}
+
+}  // namespace scanner

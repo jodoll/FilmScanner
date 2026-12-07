@@ -1,0 +1,37 @@
+#include <gtest/gtest.h>
+
+#include "scanner_core/Config.h"
+
+namespace scanner {
+namespace {
+
+TEST(ConfigDefaults, MatchTheDocumentedFactoryValues) {
+  const Config config = defaultConfig();
+
+  EXPECT_EQ(config.driver.microsteps, 16);
+  EXPECT_EQ(config.driver.runCurrentMa, 900);
+  EXPECT_EQ(config.driver.holdCurrentPercent, 50);
+  EXPECT_EQ(config.driver.stealthChop, 1);
+
+  EXPECT_EQ(config.motion.seekSpeed, 400);
+  EXPECT_EQ(config.motion.acceleration, 2000);
+  EXPECT_EQ(config.motion.jogSpeed, 200);
+  EXPECT_EQ(config.motion.offsetSteps, 0);
+  EXPECT_EQ(config.motion.maxSeekSteps, 0u);
+
+  EXPECT_EQ(config.notch.debounceMs, 10);
+  EXPECT_EQ(config.button.debounceMs, 20);
+  EXPECT_EQ(config.button.longPressMs, 2000);
+  EXPECT_EQ(config.run.notchTimeoutMs, 15000);
+  EXPECT_EQ(config.run.statusPeriodMs, 0);
+
+  EXPECT_EQ(config.camera.settleMs, 200);
+  EXPECT_EQ(config.camera.focusMs, 300);
+  EXPECT_EQ(config.camera.shutterMs, 150);
+  EXPECT_EQ(config.camera.postShotMs, 300);
+
+  EXPECT_EQ(config.log.level, 2);
+}
+
+}  // namespace
+}  // namespace scanner

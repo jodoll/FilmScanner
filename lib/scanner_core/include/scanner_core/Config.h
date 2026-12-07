@@ -22,4 +22,7 @@ struct Config {
   LogConfig    log;
 };
 
+// Factory defaults from docs/06-configuration.md §7.
+Config defaultConfig();
+
 }  // namespace scanner
