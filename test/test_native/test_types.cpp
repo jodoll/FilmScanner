@@ -18,8 +18,16 @@ TEST_P(StateWireNameTest, RendersTheDocumentedName) {
   EXPECT_STREQ(toString(GetParam().first), GetParam().second);
 }
 
-INSTANTIATE_TEST_SUITE_P(DocumentedStates, StateWireNameTest,
-                         ::testing::Values(StateName{State::BOOT, "BOOT"}));
+INSTANTIATE_TEST_SUITE_P(
+    DocumentedStates, StateWireNameTest,
+    ::testing::Values(StateName{State::BOOT, "BOOT"},
+                      StateName{State::IDLE, "IDLE"},
+                      StateName{State::SEEK, "SEEK"},
+                      StateName{State::STOPPING, "STOPPING"},
+                      StateName{State::OFFSET, "OFFSET"},
+                      StateName{State::CAMERA, "CAMERA"},
+                      StateName{State::JOG, "JOG"},
+                      StateName{State::FAULT, "FAULT"}));
 
 }  // namespace
 }  // namespace scanner
