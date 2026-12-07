@@ -83,5 +83,31 @@ TEST_P(RunCurrentRejected, IsRejected) {
 INSTANTIATE_TEST_SUITE_P(OutsideTheRange, RunCurrentRejected,
                          ::testing::Values(99, 2001));
 
+Config withHoldCurrentPercent(uint8_t value) {
+  Config config = defaultConfig();
+  config.driver.holdCurrentPercent = value;
+  return config;
+}
+
+class HoldCurrentAccepted : public ::testing::TestWithParam<uint8_t> {};
+
+TEST_P(HoldCurrentAccepted, IsAccepted) {
+  ASSERT_EQ(validateConfig(withHoldCurrentPercent(GetParam())),
+            ErrorCode::NONE);
+}
+
+INSTANTIATE_TEST_SUITE_P(BoundariesAndDefault, HoldCurrentAccepted,
+                         ::testing::Values(0, 50, 100));
+
+class HoldCurrentRejected : public ::testing::TestWithParam<uint8_t> {};
+
+TEST_P(HoldCurrentRejected, IsRejected) {
+  ASSERT_EQ(validateConfig(withHoldCurrentPercent(GetParam())),
+            ErrorCode::VALUE_OUT_OF_RANGE);
+}
+
+INSTANTIATE_TEST_SUITE_P(AboveTheRange, HoldCurrentRejected,
+                         ::testing::Values(101, 255));
+
 }  // namespace
 }  // namespace scanner
