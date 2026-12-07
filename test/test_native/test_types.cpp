@@ -107,5 +107,33 @@ INSTANTIATE_TEST_SUITE_P(
                       CameraPhaseName{CameraPhase::POST, "POST"},
                       CameraPhaseName{CameraPhase::DONE, "DONE"}));
 
+using EventTypeName = std::pair<EventType, const char*>;
+
+class EventTypeWireNameTest : public ::testing::TestWithParam<EventTypeName> {};
+
+TEST_P(EventTypeWireNameTest, RendersTheDocumentedName) {
+  EXPECT_STREQ(toString(GetParam().first), GetParam().second);
+}
+
+INSTANTIATE_TEST_SUITE_P(
+    DocumentedEventTypes, EventTypeWireNameTest,
+    ::testing::Values(EventTypeName{EventType::READY, "READY"},
+                      EventTypeName{EventType::RUN_STARTED, "RUN_STARTED"},
+                      EventTypeName{EventType::RUN_STOPPED, "RUN_STOPPED"},
+                      EventTypeName{EventType::FRAME_STARTED, "FRAME_STARTED"},
+                      EventTypeName{EventType::FRAME_DONE, "FRAME_DONE"},
+                      EventTypeName{EventType::NOTCH, "NOTCH"},
+                      EventTypeName{EventType::JOG_DONE, "JOG_DONE"},
+                      EventTypeName{EventType::JOG_STOPPED, "JOG_STOPPED"},
+                      EventTypeName{EventType::STEP_DONE, "STEP_DONE"},
+                      EventTypeName{EventType::STEP_FAILED, "STEP_FAILED"},
+                      EventTypeName{EventType::STEP_STOPPED, "STEP_STOPPED"},
+                      EventTypeName{EventType::SHOT_DONE, "SHOT_DONE"},
+                      EventTypeName{EventType::SHOT_STOPPED, "SHOT_STOPPED"},
+                      EventTypeName{EventType::FAULT, "FAULT"},
+                      EventTypeName{EventType::CONFIG_SAVED, "CONFIG_SAVED"},
+                      EventTypeName{EventType::CONFIG_RESET, "CONFIG_RESET"},
+                      EventTypeName{EventType::MOTOR_STATE, "MOTOR_STATE"}));
+
 }  // namespace
 }  // namespace scanner

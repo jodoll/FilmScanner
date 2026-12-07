@@ -106,4 +106,44 @@ const char* toString(CameraPhase phase) {
   return "";
 }
 
+const char* toString(EventType type) {
+  switch (type) {
+    case EventType::READY:
+      return "READY";
+    case EventType::RUN_STARTED:
+      return "RUN_STARTED";
+    case EventType::RUN_STOPPED:
+      return "RUN_STOPPED";
+    case EventType::FRAME_STARTED:
+      return "FRAME_STARTED";
+    case EventType::FRAME_DONE:
+      return "FRAME_DONE";
+    case EventType::NOTCH:
+      return "NOTCH";
+    case EventType::JOG_DONE:
+      return "JOG_DONE";
+    case EventType::JOG_STOPPED:
+      return "JOG_STOPPED";
+    case EventType::STEP_DONE:
+      return "STEP_DONE";
+    case EventType::STEP_FAILED:
+      return "STEP_FAILED";
+    case EventType::STEP_STOPPED:
+      return "STEP_STOPPED";
+    case EventType::SHOT_DONE:
+      return "SHOT_DONE";
+    case EventType::SHOT_STOPPED:
+      return "SHOT_STOPPED";
+    case EventType::FAULT:
+      return "FAULT";
+    case EventType::CONFIG_SAVED:
+      return "CONFIG_SAVED";
+    case EventType::CONFIG_RESET:
+      return "CONFIG_RESET";
+    case EventType::MOTOR_STATE:
+      return "MOTOR_STATE";
+  }
+  return "";
+}
+
 }  // namespace scanner
