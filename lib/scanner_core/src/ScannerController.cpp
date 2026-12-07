@@ -263,11 +263,18 @@ ErrorCode ScannerController::disable() {
 }
 
 StatusSnapshot ScannerController::snapshot() const {
-  return StatusSnapshot{machine_.state(),    machine_.mode(),
-                        machine_.stopRequested(), motion_.isEnabled(),
-                        camera_.phase(),     motion_.position(),
-                        frames_,             runFrames_,
-                        machine_.lastError(), clock_.nowMs()};
+  StatusSnapshot status{};
+  status.state = machine_.state();
+  status.mode = machine_.mode();
+  status.stopRequested = machine_.stopRequested();
+  status.motorEnabled = motion_.isEnabled();
+  status.camera = camera_.phase();
+  status.pos = motion_.position();
+  status.frames = frames_;
+  status.runFrames = runFrames_;
+  status.lastError = machine_.lastError();
+  status.uptimeMs = clock_.nowMs();
+  return status;
 }
 
 State ScannerController::state() const { return machine_.state(); }
