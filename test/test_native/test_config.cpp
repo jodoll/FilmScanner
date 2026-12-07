@@ -134,5 +134,30 @@ TEST_P(SeekSpeedRejected, IsRejected) {
 INSTANTIATE_TEST_SUITE_P(OutsideTheRange, SeekSpeedRejected,
                          ::testing::Values(49, 2001, 65535));
 
+Config withAcceleration(uint16_t value) {
+  Config config = defaultConfig();
+  config.motion.acceleration = value;
+  return config;
+}
+
+class AccelerationAccepted : public ::testing::TestWithParam<uint16_t> {};
+
+TEST_P(AccelerationAccepted, IsAccepted) {
+  ASSERT_EQ(validateConfig(withAcceleration(GetParam())), ErrorCode::NONE);
+}
+
+INSTANTIATE_TEST_SUITE_P(BoundariesAndDefault, AccelerationAccepted,
+                         ::testing::Values(100, 2000, 20000));
+
+class AccelerationRejected : public ::testing::TestWithParam<uint16_t> {};
+
+TEST_P(AccelerationRejected, IsRejected) {
+  ASSERT_EQ(validateConfig(withAcceleration(GetParam())),
+            ErrorCode::VALUE_OUT_OF_RANGE);
+}
+
+INSTANTIATE_TEST_SUITE_P(OutsideTheRange, AccelerationRejected,
+                         ::testing::Values(99, 20001, 65535));
+
 }  // namespace
 }  // namespace scanner
