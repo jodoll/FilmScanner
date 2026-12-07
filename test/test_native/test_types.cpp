@@ -1,0 +1,25 @@
+#include <gtest/gtest.h>
+
+#include <utility>
+
+#include "scanner_core/Types.h"
+
+namespace scanner {
+namespace {
+
+// Wire names are pinned to docs/05-serial-protocol.md §4.4: every state is its
+// own case, so adding one fails until it is documented.
+
+using StateName = std::pair<State, const char*>;
+
+class StateWireNameTest : public ::testing::TestWithParam<StateName> {};
+
+TEST_P(StateWireNameTest, RendersTheDocumentedName) {
+  EXPECT_STREQ(toString(GetParam().first), GetParam().second);
+}
+
+INSTANTIATE_TEST_SUITE_P(DocumentedStates, StateWireNameTest,
+                         ::testing::Values(StateName{State::BOOT, "BOOT"}));
+
+}  // namespace
+}  // namespace scanner
