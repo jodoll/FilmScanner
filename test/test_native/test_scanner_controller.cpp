@@ -224,6 +224,14 @@ TEST_F(ControllerTest, AbortDuringARunHaltsAndEndsTheRun) {
   EXPECT_EQ(lastEvent.code, static_cast<uint8_t>(StopReason::ABORT));
 }
 
+TEST_F(ControllerTest, StartBeginsAContinuousRun) {
+  controller_.begin();
+
+  EXPECT_EQ(controller_.startContinuousRun(), ErrorCode::NONE);
+  EXPECT_EQ(controller_.state(), State::SEEK);
+  EXPECT_EQ(controller_.mode(), Mode::RUN);
+}
+
 TEST_F(ControllerTest, ShortPressInIdleEntersSeek) {
   controller_.begin();
   button_.setEvent(ButtonEvent::SHORT_PRESS);

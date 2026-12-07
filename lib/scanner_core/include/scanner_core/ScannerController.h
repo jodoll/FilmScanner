@@ -24,6 +24,7 @@ class ScannerController {
   void begin();
   void tick();
 
+  ErrorCode startContinuousRun();
   ErrorCode scanOneFrame();
   ErrorCode shootCurrentFrame();
   ErrorCode jog(int32_t amount);
