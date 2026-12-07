@@ -289,5 +289,33 @@ TEST_P(NotchDebounceRejected, IsRejected) {
 INSTANTIATE_TEST_SUITE_P(OutsideTheRange, NotchDebounceRejected,
                          ::testing::Values(1, 101, 65535));
 
+// ---------------------------------------------------------------------------
+// buttonDebounceMs
+// ---------------------------------------------------------------------------
+Config withButtonDebounceMs(uint16_t value) {
+  Config config = defaultConfig();
+  config.button.debounceMs = value;
+  return config;
+}
+
+class ButtonDebounceAccepted : public ::testing::TestWithParam<uint16_t> {};
+
+TEST_P(ButtonDebounceAccepted, IsAccepted) {
+  ASSERT_EQ(validateConfig(withButtonDebounceMs(GetParam())), ErrorCode::NONE);
+}
+
+INSTANTIATE_TEST_SUITE_P(BoundariesAndDefault, ButtonDebounceAccepted,
+                         ::testing::Values(5, 20, 100));
+
+class ButtonDebounceRejected : public ::testing::TestWithParam<uint16_t> {};
+
+TEST_P(ButtonDebounceRejected, IsRejected) {
+  ASSERT_EQ(validateConfig(withButtonDebounceMs(GetParam())),
+            ErrorCode::VALUE_OUT_OF_RANGE);
+}
+
+INSTANTIATE_TEST_SUITE_P(OutsideTheRange, ButtonDebounceRejected,
+                         ::testing::Values(4, 101, 65535));
+
 }  // namespace
 }  // namespace scanner
