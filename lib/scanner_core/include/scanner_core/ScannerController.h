@@ -25,6 +25,7 @@ class ScannerController {
   void tick();
 
   ErrorCode scanOneFrame();
+  ErrorCode shootCurrentFrame();
   ErrorCode jog(int32_t amount);
 
   State state() const;

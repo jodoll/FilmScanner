@@ -165,6 +165,15 @@ TEST_F(ControllerTest, JogStopReportsTheReason) {
   EXPECT_EQ(controller_.state(), State::IDLE);
 }
 
+TEST_F(ControllerTest, ShootRunsTheCameraOnce) {
+  controller_.begin();
+
+  EXPECT_EQ(controller_.shootCurrentFrame(), ErrorCode::NONE);
+  EXPECT_EQ(controller_.state(), State::CAMERA);
+  EXPECT_EQ(controller_.mode(), Mode::SHOOT);
+  EXPECT_EQ(camera_.startCalls_, 1);
+}
+
 TEST_F(ControllerTest, ShortPressInIdleEntersSeek) {
   controller_.begin();
   button_.setEvent(ButtonEvent::SHORT_PRESS);
