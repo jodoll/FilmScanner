@@ -391,6 +391,20 @@ TEST_F(ControllerTest, SnapshotReportsTheCurrentStatus) {
   EXPECT_EQ(status.uptimeMs, 12345u);
 }
 
+TEST_F(ControllerTest, SnapshotReportsTheCompletedFrames) {
+  controller_.begin();
+  shortPress();
+  closeNotch();
+  completeMove();
+  completeMove();
+  completeShot();
+
+  const StatusSnapshot status = controller_.snapshot();
+
+  EXPECT_EQ(status.frames, 1u);
+  EXPECT_EQ(status.runFrames, 1u);
+}
+
 TEST_F(PeriodicStatusTest, WritesAStatusWhenThePeriodElapses) {
   controller_.begin();
   clock_.advance(kStatusPeriodMs);
