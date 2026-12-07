@@ -46,6 +46,35 @@ TEST_F(ControllerTest, ScanOneFrameStartsASingleFrameFromIdle) {
   EXPECT_EQ(controller_.mode(), Mode::SINGLE);
 }
 
+TEST_F(ControllerTest, ScanOneFrameResetsTheFrameIndex) {
+  controller_.begin();
+  button_.setEvent(ButtonEvent::SHORT_PRESS);
+  controller_.tick();
+  notch_.setClosedEvent();
+  controller_.tick();
+  motion_.finishMove();
+  controller_.tick();
+  motion_.finishMove();
+  controller_.tick();
+  camera_.setDone();
+  controller_.tick();
+  button_.setEvent(ButtonEvent::LONG_PRESS);
+  controller_.tick();
+
+  ASSERT_EQ(controller_.scanOneFrame(), ErrorCode::NONE);
+  notch_.setClosedEvent();
+  controller_.tick();
+  motion_.finishMove();
+  controller_.tick();
+  motion_.finishMove();
+  controller_.tick();
+
+  ASSERT_GT(events_.count(), 0);
+  const Event& lastEvent = events_.at(events_.count() - 1);
+  EXPECT_EQ(lastEvent.type, EventType::FRAME_STARTED);
+  EXPECT_EQ(lastEvent.value, 1);
+}
+
 TEST_F(ControllerTest, ShortPressInIdleEntersSeek) {
   controller_.begin();
   button_.setEvent(ButtonEvent::SHORT_PRESS);

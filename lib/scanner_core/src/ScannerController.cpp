@@ -148,6 +148,7 @@ ErrorCode ScannerController::scanOneFrame() {
   if (result.error != ErrorCode::NONE) {
     return result.error;
   }
+  runFrames_ = 0;
   applyResult(result);
   return ErrorCode::NONE;
 }
