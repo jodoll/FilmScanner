@@ -89,5 +89,23 @@ INSTANTIATE_TEST_SUITE_P(
                       ErrorCodeName{ErrorCode::CONFIG_INVALID, "CONFIG_INVALID"},
                       ErrorCodeName{ErrorCode::INTERNAL_ERROR, "INTERNAL"}));
 
+using CameraPhaseName = std::pair<CameraPhase, const char*>;
+
+class CameraPhaseWireNameTest
+    : public ::testing::TestWithParam<CameraPhaseName> {};
+
+TEST_P(CameraPhaseWireNameTest, RendersTheDocumentedName) {
+  EXPECT_STREQ(toString(GetParam().first), GetParam().second);
+}
+
+INSTANTIATE_TEST_SUITE_P(
+    DocumentedCameraPhases, CameraPhaseWireNameTest,
+    ::testing::Values(CameraPhaseName{CameraPhase::IDLE, "IDLE"},
+                      CameraPhaseName{CameraPhase::SETTLE, "SETTLE"},
+                      CameraPhaseName{CameraPhase::FOCUS, "FOCUS"},
+                      CameraPhaseName{CameraPhase::SHUTTER, "SHUTTER"},
+                      CameraPhaseName{CameraPhase::POST, "POST"},
+                      CameraPhaseName{CameraPhase::DONE, "DONE"}));
+
 }  // namespace
 }  // namespace scanner

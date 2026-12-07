@@ -88,4 +88,22 @@ const char* toString(ErrorCode error) {
   return "";
 }
 
+const char* toString(CameraPhase phase) {
+  switch (phase) {
+    case CameraPhase::IDLE:
+      return "IDLE";
+    case CameraPhase::SETTLE:
+      return "SETTLE";
+    case CameraPhase::FOCUS:
+      return "FOCUS";
+    case CameraPhase::SHUTTER:
+      return "SHUTTER";
+    case CameraPhase::POST:
+      return "POST";
+    case CameraPhase::DONE:
+      return "DONE";
+  }
+  return "";
+}
+
 }  // namespace scanner
