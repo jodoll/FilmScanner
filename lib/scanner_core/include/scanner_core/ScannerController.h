@@ -24,7 +24,10 @@ class ScannerController {
   void begin();
   void tick();
 
+  ErrorCode scanOneFrame();
+
   State state() const;
+  Mode mode() const;
 
  private:
   void handleButtonEvent(ButtonEvent event);

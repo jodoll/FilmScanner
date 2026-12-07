@@ -38,6 +38,14 @@ TEST_F(ControllerTest, BeginCompletesBootAndIdlesTheMotor) {
   EXPECT_EQ(motion_.idleCalls_, 1);
 }
 
+TEST_F(ControllerTest, ScanOneFrameStartsASingleFrameFromIdle) {
+  controller_.begin();
+
+  EXPECT_EQ(controller_.scanOneFrame(), ErrorCode::NONE);
+  EXPECT_EQ(controller_.state(), State::SEEK);
+  EXPECT_EQ(controller_.mode(), Mode::SINGLE);
+}
+
 TEST_F(ControllerTest, ShortPressInIdleEntersSeek) {
   controller_.begin();
   button_.setEvent(ButtonEvent::SHORT_PRESS);

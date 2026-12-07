@@ -143,6 +143,17 @@ void ScannerController::runEntryActions(State state) {
   }
 }
 
+ErrorCode ScannerController::scanOneFrame() {
+  const Result result = machine_.scanOneFrame();
+  if (result.error != ErrorCode::NONE) {
+    return result.error;
+  }
+  applyResult(result);
+  return ErrorCode::NONE;
+}
+
 State ScannerController::state() const { return machine_.state(); }
+
+Mode ScannerController::mode() const { return machine_.mode(); }
 
 }  // namespace scanner
