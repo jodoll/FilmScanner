@@ -5,6 +5,9 @@
 namespace scanner {
 namespace {
 
+// ---------------------------------------------------------------------------
+// Factory defaults
+// ---------------------------------------------------------------------------
 TEST(ConfigDefaults, MatchTheDocumentedFactoryValues) {
   const Config config = defaultConfig();
 
@@ -33,6 +36,9 @@ TEST(ConfigDefaults, MatchTheDocumentedFactoryValues) {
   EXPECT_EQ(config.log.level, 2);
 }
 
+// ---------------------------------------------------------------------------
+// microsteps
+// ---------------------------------------------------------------------------
 Config withMicrosteps(uint16_t value) {
   Config config = defaultConfig();
   config.driver.microsteps = value;
@@ -58,6 +64,9 @@ TEST_P(MicrostepsRejected, IsRejected) {
 INSTANTIATE_TEST_SUITE_P(OtherValues, MicrostepsRejected,
                          ::testing::Values(0, 3, 128));
 
+// ---------------------------------------------------------------------------
+// runCurrentMa
+// ---------------------------------------------------------------------------
 Config withRunCurrentMa(uint16_t value) {
   Config config = defaultConfig();
   config.driver.runCurrentMa = value;
@@ -83,6 +92,9 @@ TEST_P(RunCurrentRejected, IsRejected) {
 INSTANTIATE_TEST_SUITE_P(OutsideTheRange, RunCurrentRejected,
                          ::testing::Values(99, 2001));
 
+// ---------------------------------------------------------------------------
+// holdCurrentPercent
+// ---------------------------------------------------------------------------
 Config withHoldCurrentPercent(uint8_t value) {
   Config config = defaultConfig();
   config.driver.holdCurrentPercent = value;
@@ -109,6 +121,9 @@ TEST_P(HoldCurrentRejected, IsRejected) {
 INSTANTIATE_TEST_SUITE_P(AboveTheRange, HoldCurrentRejected,
                          ::testing::Values(101, 255));
 
+// ---------------------------------------------------------------------------
+// seekSpeed
+// ---------------------------------------------------------------------------
 Config withSeekSpeed(uint16_t value) {
   Config config = defaultConfig();
   config.motion.seekSpeed = value;
@@ -134,6 +149,9 @@ TEST_P(SeekSpeedRejected, IsRejected) {
 INSTANTIATE_TEST_SUITE_P(OutsideTheRange, SeekSpeedRejected,
                          ::testing::Values(49, 2001, 65535));
 
+// ---------------------------------------------------------------------------
+// acceleration
+// ---------------------------------------------------------------------------
 Config withAcceleration(uint16_t value) {
   Config config = defaultConfig();
   config.motion.acceleration = value;
@@ -158,6 +176,34 @@ TEST_P(AccelerationRejected, IsRejected) {
 
 INSTANTIATE_TEST_SUITE_P(OutsideTheRange, AccelerationRejected,
                          ::testing::Values(99, 20001, 65535));
+
+// ---------------------------------------------------------------------------
+// jogSpeed
+// ---------------------------------------------------------------------------
+Config withJogSpeed(uint16_t value) {
+  Config config = defaultConfig();
+  config.motion.jogSpeed = value;
+  return config;
+}
+
+class JogSpeedAccepted : public ::testing::TestWithParam<uint16_t> {};
+
+TEST_P(JogSpeedAccepted, IsAccepted) {
+  ASSERT_EQ(validateConfig(withJogSpeed(GetParam())), ErrorCode::NONE);
+}
+
+INSTANTIATE_TEST_SUITE_P(BoundariesAndDefault, JogSpeedAccepted,
+                         ::testing::Values(50, 200, 1000));
+
+class JogSpeedRejected : public ::testing::TestWithParam<uint16_t> {};
+
+TEST_P(JogSpeedRejected, IsRejected) {
+  ASSERT_EQ(validateConfig(withJogSpeed(GetParam())),
+            ErrorCode::VALUE_OUT_OF_RANGE);
+}
+
+INSTANTIATE_TEST_SUITE_P(OutsideTheRange, JogSpeedRejected,
+                         ::testing::Values(49, 1001, 65535));
 
 }  // namespace
 }  // namespace scanner
