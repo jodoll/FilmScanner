@@ -261,5 +261,33 @@ TEST_P(MaxSeekStepsRejected, IsRejected) {
 INSTANTIATE_TEST_SUITE_P(OutsideTheRange, MaxSeekStepsRejected,
                          ::testing::Values(1u, 99u, 1000001u));
 
+// ---------------------------------------------------------------------------
+// notchDebounceMs
+// ---------------------------------------------------------------------------
+Config withNotchDebounceMs(uint16_t value) {
+  Config config = defaultConfig();
+  config.notch.debounceMs = value;
+  return config;
+}
+
+class NotchDebounceAccepted : public ::testing::TestWithParam<uint16_t> {};
+
+TEST_P(NotchDebounceAccepted, IsAccepted) {
+  ASSERT_EQ(validateConfig(withNotchDebounceMs(GetParam())), ErrorCode::NONE);
+}
+
+INSTANTIATE_TEST_SUITE_P(BoundariesAndDefault, NotchDebounceAccepted,
+                         ::testing::Values(2, 10, 100));
+
+class NotchDebounceRejected : public ::testing::TestWithParam<uint16_t> {};
+
+TEST_P(NotchDebounceRejected, IsRejected) {
+  ASSERT_EQ(validateConfig(withNotchDebounceMs(GetParam())),
+            ErrorCode::VALUE_OUT_OF_RANGE);
+}
+
+INSTANTIATE_TEST_SUITE_P(OutsideTheRange, NotchDebounceRejected,
+                         ::testing::Values(1, 101, 65535));
+
 }  // namespace
 }  // namespace scanner

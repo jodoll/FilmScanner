@@ -19,6 +19,9 @@ constexpr int32_t kOffsetStepsMax = 5000;
 constexpr uint32_t kMaxSeekStepsMinWhenEnabled = 100;
 constexpr uint32_t kMaxSeekStepsMax = 1000000;
 
+constexpr uint16_t kNotchDebounceMinMs = 2;
+constexpr uint16_t kNotchDebounceMaxMs = 100;
+
 bool isInUnsignedRange(uint32_t value, uint32_t minimum, uint32_t maximum) {
   return value >= minimum && value <= maximum;
 }
@@ -105,6 +108,10 @@ ErrorCode validateConfig(const Config& config) {
   }
   if (config.motion.maxSeekSteps != 0 &&
       config.motion.maxSeekSteps < kMaxSeekStepsMinWhenEnabled) {
+    return ErrorCode::VALUE_OUT_OF_RANGE;
+  }
+  if (!isInUnsignedRange(config.notch.debounceMs, kNotchDebounceMinMs,
+                         kNotchDebounceMaxMs)) {
     return ErrorCode::VALUE_OUT_OF_RANGE;
   }
   return ErrorCode::NONE;
