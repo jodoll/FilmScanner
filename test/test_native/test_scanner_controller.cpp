@@ -152,6 +152,19 @@ TEST_F(ControllerTest, JogDoneReportsTheStepsAndPosition) {
   EXPECT_EQ(events_.at(0).value2, 100);
 }
 
+TEST_F(ControllerTest, JogStopReportsTheReason) {
+  controller_.begin();
+  ASSERT_EQ(controller_.jog(-100), ErrorCode::NONE);
+
+  button_.setEvent(ButtonEvent::SHORT_PRESS);
+  controller_.tick();
+
+  ASSERT_EQ(events_.count(), 1);
+  EXPECT_EQ(events_.at(0).type, EventType::JOG_STOPPED);
+  EXPECT_EQ(events_.at(0).code, static_cast<uint8_t>(StopReason::REQUEST));
+  EXPECT_EQ(controller_.state(), State::IDLE);
+}
+
 TEST_F(ControllerTest, ShortPressInIdleEntersSeek) {
   controller_.begin();
   button_.setEvent(ButtonEvent::SHORT_PRESS);
