@@ -31,6 +31,7 @@ constexpr uint16_t kSettleMaxMs = 5000;
 constexpr uint16_t kFocusMaxMs = 5000;
 constexpr uint16_t kShutterMinMs = 10;
 constexpr uint16_t kShutterMaxMs = 2000;
+constexpr uint16_t kPostShotMaxMs = 5000;
 
 bool isInUnsignedRange(uint32_t value, uint32_t minimum, uint32_t maximum) {
   return value >= minimum && value <= maximum;
@@ -147,6 +148,9 @@ ErrorCode validateConfig(const Config& config) {
   }
   if (!isInUnsignedRange(config.camera.shutterMs, kShutterMinMs,
                          kShutterMaxMs)) {
+    return ErrorCode::VALUE_OUT_OF_RANGE;
+  }
+  if (!isInUnsignedRange(config.camera.postShotMs, 0, kPostShotMaxMs)) {
     return ErrorCode::VALUE_OUT_OF_RANGE;
   }
   return ErrorCode::NONE;

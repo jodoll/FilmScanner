@@ -495,5 +495,33 @@ TEST_P(ShutterRejected, IsRejected) {
 INSTANTIATE_TEST_SUITE_P(OutsideTheRange, ShutterRejected,
                          ::testing::Values(9, 2001, 65535));
 
+// ---------------------------------------------------------------------------
+// postShotMs
+// ---------------------------------------------------------------------------
+Config withPostShotMs(uint16_t value) {
+  Config config = defaultConfig();
+  config.camera.postShotMs = value;
+  return config;
+}
+
+class PostShotAccepted : public ::testing::TestWithParam<uint16_t> {};
+
+TEST_P(PostShotAccepted, IsAccepted) {
+  ASSERT_EQ(validateConfig(withPostShotMs(GetParam())), ErrorCode::NONE);
+}
+
+INSTANTIATE_TEST_SUITE_P(BoundariesAndDefault, PostShotAccepted,
+                         ::testing::Values(0, 300, 5000));
+
+class PostShotRejected : public ::testing::TestWithParam<uint16_t> {};
+
+TEST_P(PostShotRejected, IsRejected) {
+  ASSERT_EQ(validateConfig(withPostShotMs(GetParam())),
+            ErrorCode::VALUE_OUT_OF_RANGE);
+}
+
+INSTANTIATE_TEST_SUITE_P(AboveTheRange, PostShotRejected,
+                         ::testing::Values(5001, 65535));
+
 }  // namespace
 }  // namespace scanner
