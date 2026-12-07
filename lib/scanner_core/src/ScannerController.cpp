@@ -40,6 +40,7 @@ void ScannerController::begin() {
 }
 
 void ScannerController::tick() {
+  const uint32_t now = clock_.nowMs();
   handleButtonEvent(button_.consumeEvent());
   if (notch_.consumeClosedEvent()) {
     applyResult(machine_.notchDetected());
@@ -51,13 +52,13 @@ void ScannerController::tick() {
     applyResult(machine_.pictureTaken());
   }
   if (machine_.state() == State::SEEK &&
-      hasReached(clock_.nowMs(), seekDeadlineMs_)) {
+      hasReached(now, seekDeadlineMs_)) {
     applyResult(machine_.notchTimedOut());
   }
   if (config_.statusPeriodMs > 0 &&
-      hasReached(clock_.nowMs(), statusDeadlineMs_)) {
+      hasReached(now, statusDeadlineMs_)) {
     status_.write(snapshot());
-    statusDeadlineMs_ = clock_.nowMs() + config_.statusPeriodMs;
+    statusDeadlineMs_ = now + config_.statusPeriodMs;
   }
 }
 
