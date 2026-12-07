@@ -14,8 +14,14 @@ constexpr uint16_t kAccelerationMinStepsPerSecond2 = 100;
 constexpr uint16_t kAccelerationMaxStepsPerSecond2 = 20000;
 constexpr uint16_t kJogSpeedMinStepsPerSecond = 50;
 constexpr uint16_t kJogSpeedMaxStepsPerSecond = 1000;
+constexpr int32_t kOffsetStepsMin = -5000;
+constexpr int32_t kOffsetStepsMax = 5000;
 
 bool isInUnsignedRange(uint32_t value, uint32_t minimum, uint32_t maximum) {
+  return value >= minimum && value <= maximum;
+}
+
+bool isInSignedRange(int32_t value, int32_t minimum, int32_t maximum) {
   return value >= minimum && value <= maximum;
 }
 
@@ -86,6 +92,10 @@ ErrorCode validateConfig(const Config& config) {
   }
   if (!isInUnsignedRange(config.motion.jogSpeed, kJogSpeedMinStepsPerSecond,
                          kJogSpeedMaxStepsPerSecond)) {
+    return ErrorCode::VALUE_OUT_OF_RANGE;
+  }
+  if (!isInSignedRange(config.motion.offsetSteps, kOffsetStepsMin,
+                       kOffsetStepsMax)) {
     return ErrorCode::VALUE_OUT_OF_RANGE;
   }
   return ErrorCode::NONE;

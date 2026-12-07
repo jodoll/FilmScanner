@@ -205,5 +205,33 @@ TEST_P(JogSpeedRejected, IsRejected) {
 INSTANTIATE_TEST_SUITE_P(OutsideTheRange, JogSpeedRejected,
                          ::testing::Values(49, 1001, 65535));
 
+// ---------------------------------------------------------------------------
+// offsetSteps
+// ---------------------------------------------------------------------------
+Config withOffsetSteps(int32_t value) {
+  Config config = defaultConfig();
+  config.motion.offsetSteps = value;
+  return config;
+}
+
+class OffsetStepsAccepted : public ::testing::TestWithParam<int32_t> {};
+
+TEST_P(OffsetStepsAccepted, IsAccepted) {
+  ASSERT_EQ(validateConfig(withOffsetSteps(GetParam())), ErrorCode::NONE);
+}
+
+INSTANTIATE_TEST_SUITE_P(BoundariesAndDefault, OffsetStepsAccepted,
+                         ::testing::Values(-5000, 0, 5000));
+
+class OffsetStepsRejected : public ::testing::TestWithParam<int32_t> {};
+
+TEST_P(OffsetStepsRejected, IsRejected) {
+  ASSERT_EQ(validateConfig(withOffsetSteps(GetParam())),
+            ErrorCode::VALUE_OUT_OF_RANGE);
+}
+
+INSTANTIATE_TEST_SUITE_P(OutsideTheRange, OffsetStepsRejected,
+                         ::testing::Values(-5001, 5001, 2147483647));
+
 }  // namespace
 }  // namespace scanner
