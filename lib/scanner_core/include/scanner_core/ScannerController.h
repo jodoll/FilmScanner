@@ -30,6 +30,7 @@ class ScannerController {
   ErrorCode jog(int32_t amount);
   ErrorCode stop();
   ErrorCode abort();
+  ErrorCode enable();
 
   State state() const;
   Mode mode() const;

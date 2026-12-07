@@ -232,6 +232,15 @@ ErrorCode ScannerController::abort() {
   return result.error;
 }
 
+ErrorCode ScannerController::enable() {
+  if (machine_.state() != State::IDLE) {
+    return ErrorCode::BUSY;
+  }
+  motion_.enable();
+  events_.emit(Event{EventType::MOTOR_STATE, 1, 0, 0});
+  return ErrorCode::NONE;
+}
+
 State ScannerController::state() const { return machine_.state(); }
 
 Mode ScannerController::mode() const { return machine_.mode(); }

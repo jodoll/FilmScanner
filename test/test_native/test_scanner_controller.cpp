@@ -256,6 +256,16 @@ TEST_F(ControllerTest, StopDuringARunEndsAfterTheCurrentFrame) {
   EXPECT_EQ(lastEvent.value, 1);
 }
 
+TEST_F(ControllerTest, EnableKeepsTheMotorEnergized) {
+  controller_.begin();
+
+  EXPECT_EQ(controller_.enable(), ErrorCode::NONE);
+  EXPECT_EQ(motion_.enableCalls_, 1);
+  ASSERT_EQ(events_.count(), 1);
+  EXPECT_EQ(events_.at(0).type, EventType::MOTOR_STATE);
+  EXPECT_EQ(events_.at(0).code, 1);
+}
+
 TEST_F(ControllerTest, ShortPressInIdleEntersSeek) {
   controller_.begin();
   button_.setEvent(ButtonEvent::SHORT_PRESS);
