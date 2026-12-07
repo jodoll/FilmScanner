@@ -112,6 +112,17 @@ TEST_F(ControllerTest, SingleFrameDoneReportsThePosition) {
   EXPECT_EQ(lastEvent.value, 1358);
 }
 
+TEST_F(ControllerTest, ApplyConfigUsesTheNewNotchTimeoutForTheNextSeek) {
+  controller_.begin();
+  controller_.applyConfig(RunConfig{5000, kStatusPeriodDisabled});
+  ASSERT_EQ(controller_.startContinuousRun(), ErrorCode::NONE);
+
+  clock_.advance(5000);
+  controller_.tick();
+
+  EXPECT_EQ(controller_.state(), State::IDLE);
+}
+
 TEST_F(ControllerTest, SingleFrameTimeoutReportsTheError) {
   controller_.begin();
   ASSERT_EQ(controller_.scanOneFrame(), ErrorCode::NONE);

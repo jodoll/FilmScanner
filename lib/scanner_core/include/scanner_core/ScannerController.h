@@ -25,6 +25,7 @@ class ScannerController {
 
   void begin();
   void tick();
+  void applyConfig(const RunConfig& config);
 
   ErrorCode startContinuousRun();
   ErrorCode scanOneFrame();

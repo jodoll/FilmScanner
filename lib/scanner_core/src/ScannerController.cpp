@@ -61,6 +61,8 @@ void ScannerController::tick() {
   }
 }
 
+void ScannerController::applyConfig(const RunConfig& config) { config_ = config; }
+
 void ScannerController::handleButtonEvent(ButtonEvent event) {
   switch (event) {
     case ButtonEvent::SHORT_PRESS:
