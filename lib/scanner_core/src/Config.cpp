@@ -4,6 +4,13 @@ namespace scanner {
 
 namespace {
 
+constexpr uint16_t kRunCurrentMinMa = 100;
+constexpr uint16_t kRunCurrentMaxMa = 2000;
+
+bool isInUnsignedRange(uint32_t value, uint32_t minimum, uint32_t maximum) {
+  return value >= minimum && value <= maximum;
+}
+
 bool isMicrosteps(uint16_t value) {
   switch (value) {
     case 1:
@@ -51,6 +58,10 @@ Config defaultConfig() {
 
 ErrorCode validateConfig(const Config& config) {
   if (!isMicrosteps(config.driver.microsteps)) {
+    return ErrorCode::VALUE_OUT_OF_RANGE;
+  }
+  if (!isInUnsignedRange(config.driver.runCurrentMa, kRunCurrentMinMa,
+                         kRunCurrentMaxMa)) {
     return ErrorCode::VALUE_OUT_OF_RANGE;
   }
   return ErrorCode::NONE;

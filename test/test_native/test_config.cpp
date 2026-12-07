@@ -58,5 +58,30 @@ TEST_P(MicrostepsRejected, IsRejected) {
 INSTANTIATE_TEST_SUITE_P(OtherValues, MicrostepsRejected,
                          ::testing::Values(0, 3, 128));
 
+Config withRunCurrentMa(uint16_t value) {
+  Config config = defaultConfig();
+  config.driver.runCurrentMa = value;
+  return config;
+}
+
+class RunCurrentAccepted : public ::testing::TestWithParam<uint16_t> {};
+
+TEST_P(RunCurrentAccepted, IsAccepted) {
+  ASSERT_EQ(validateConfig(withRunCurrentMa(GetParam())), ErrorCode::NONE);
+}
+
+INSTANTIATE_TEST_SUITE_P(BoundariesAndDefault, RunCurrentAccepted,
+                         ::testing::Values(100, 900, 2000));
+
+class RunCurrentRejected : public ::testing::TestWithParam<uint16_t> {};
+
+TEST_P(RunCurrentRejected, IsRejected) {
+  ASSERT_EQ(validateConfig(withRunCurrentMa(GetParam())),
+            ErrorCode::VALUE_OUT_OF_RANGE);
+}
+
+INSTANTIATE_TEST_SUITE_P(OutsideTheRange, RunCurrentRejected,
+                         ::testing::Values(99, 2001));
+
 }  // namespace
 }  // namespace scanner
