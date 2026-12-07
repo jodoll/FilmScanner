@@ -33,5 +33,30 @@ TEST(ConfigDefaults, MatchTheDocumentedFactoryValues) {
   EXPECT_EQ(config.log.level, 2);
 }
 
+Config withMicrosteps(uint16_t value) {
+  Config config = defaultConfig();
+  config.driver.microsteps = value;
+  return config;
+}
+
+class MicrostepsAccepted : public ::testing::TestWithParam<uint16_t> {};
+
+TEST_P(MicrostepsAccepted, IsAccepted) {
+  ASSERT_EQ(validateConfig(withMicrosteps(GetParam())), ErrorCode::NONE);
+}
+
+INSTANTIATE_TEST_SUITE_P(DocumentedValues, MicrostepsAccepted,
+                         ::testing::Values(1, 2, 4, 8, 16, 32, 64));
+
+class MicrostepsRejected : public ::testing::TestWithParam<uint16_t> {};
+
+TEST_P(MicrostepsRejected, IsRejected) {
+  ASSERT_EQ(validateConfig(withMicrosteps(GetParam())),
+            ErrorCode::VALUE_OUT_OF_RANGE);
+}
+
+INSTANTIATE_TEST_SUITE_P(OtherValues, MicrostepsRejected,
+                         ::testing::Values(0, 3, 128));
+
 }  // namespace
 }  // namespace scanner

@@ -2,6 +2,25 @@
 
 namespace scanner {
 
+namespace {
+
+bool isMicrosteps(uint16_t value) {
+  switch (value) {
+    case 1:
+    case 2:
+    case 4:
+    case 8:
+    case 16:
+    case 32:
+    case 64:
+      return true;
+    default:
+      return false;
+  }
+}
+
+}  // namespace
+
 Config defaultConfig() {
   Config config{};
   config.driver.microsteps = 16;
@@ -28,6 +47,13 @@ Config defaultConfig() {
 
   config.log.level = static_cast<uint8_t>(LogLevel::INFO);
   return config;
+}
+
+ErrorCode validateConfig(const Config& config) {
+  if (!isMicrosteps(config.driver.microsteps)) {
+    return ErrorCode::VALUE_OUT_OF_RANGE;
+  }
+  return ErrorCode::NONE;
 }
 
 }  // namespace scanner
