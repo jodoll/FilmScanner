@@ -317,5 +317,33 @@ TEST_P(ButtonDebounceRejected, IsRejected) {
 INSTANTIATE_TEST_SUITE_P(OutsideTheRange, ButtonDebounceRejected,
                          ::testing::Values(4, 101, 65535));
 
+// ---------------------------------------------------------------------------
+// longPressMs
+// ---------------------------------------------------------------------------
+Config withLongPressMs(uint16_t value) {
+  Config config = defaultConfig();
+  config.button.longPressMs = value;
+  return config;
+}
+
+class LongPressAccepted : public ::testing::TestWithParam<uint16_t> {};
+
+TEST_P(LongPressAccepted, IsAccepted) {
+  ASSERT_EQ(validateConfig(withLongPressMs(GetParam())), ErrorCode::NONE);
+}
+
+INSTANTIATE_TEST_SUITE_P(BoundariesAndDefault, LongPressAccepted,
+                         ::testing::Values(500, 2000, 10000));
+
+class LongPressRejected : public ::testing::TestWithParam<uint16_t> {};
+
+TEST_P(LongPressRejected, IsRejected) {
+  ASSERT_EQ(validateConfig(withLongPressMs(GetParam())),
+            ErrorCode::VALUE_OUT_OF_RANGE);
+}
+
+INSTANTIATE_TEST_SUITE_P(OutsideTheRange, LongPressRejected,
+                         ::testing::Values(499, 10001, 65535));
+
 }  // namespace
 }  // namespace scanner
