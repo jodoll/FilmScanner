@@ -233,5 +233,33 @@ TEST_P(OffsetStepsRejected, IsRejected) {
 INSTANTIATE_TEST_SUITE_P(OutsideTheRange, OffsetStepsRejected,
                          ::testing::Values(-5001, 5001, 2147483647));
 
+// ---------------------------------------------------------------------------
+// maxSeekSteps
+// ---------------------------------------------------------------------------
+Config withMaxSeekSteps(uint32_t value) {
+  Config config = defaultConfig();
+  config.motion.maxSeekSteps = value;
+  return config;
+}
+
+class MaxSeekStepsAccepted : public ::testing::TestWithParam<uint32_t> {};
+
+TEST_P(MaxSeekStepsAccepted, IsAccepted) {
+  ASSERT_EQ(validateConfig(withMaxSeekSteps(GetParam())), ErrorCode::NONE);
+}
+
+INSTANTIATE_TEST_SUITE_P(DisabledAndInRange, MaxSeekStepsAccepted,
+                         ::testing::Values(0u, 100u, 500000u, 1000000u));
+
+class MaxSeekStepsRejected : public ::testing::TestWithParam<uint32_t> {};
+
+TEST_P(MaxSeekStepsRejected, IsRejected) {
+  ASSERT_EQ(validateConfig(withMaxSeekSteps(GetParam())),
+            ErrorCode::VALUE_OUT_OF_RANGE);
+}
+
+INSTANTIATE_TEST_SUITE_P(OutsideTheRange, MaxSeekStepsRejected,
+                         ::testing::Values(1u, 99u, 1000001u));
+
 }  // namespace
 }  // namespace scanner
