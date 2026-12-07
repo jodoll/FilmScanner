@@ -120,6 +120,9 @@ void ScannerController::emitAnnouncements(const Result& result) {
     events_.emit(Event{EventType::JOG_STOPPED,
                        static_cast<uint8_t>(result.reason), 0, 0});
   }
+  if (hasAnnouncement(announcements, Announcement::SHOT_DONE)) {
+    events_.emit(Event{EventType::SHOT_DONE, 0, 0, 0});
+  }
   if (hasAnnouncement(announcements, Announcement::RUN_STOPPED)) {
     events_.emit(Event{EventType::RUN_STOPPED,
                        static_cast<uint8_t>(result.reason),

@@ -174,6 +174,18 @@ TEST_F(ControllerTest, ShootRunsTheCameraOnce) {
   EXPECT_EQ(camera_.startCalls_, 1);
 }
 
+TEST_F(ControllerTest, ShotDoneEmitsShotDone) {
+  controller_.begin();
+  ASSERT_EQ(controller_.shootCurrentFrame(), ErrorCode::NONE);
+
+  camera_.setDone();
+  controller_.tick();
+
+  ASSERT_EQ(events_.count(), 1);
+  EXPECT_EQ(events_.at(0).type, EventType::SHOT_DONE);
+  EXPECT_EQ(controller_.state(), State::IDLE);
+}
+
 TEST_F(ControllerTest, ShortPressInIdleEntersSeek) {
   controller_.begin();
   button_.setEvent(ButtonEvent::SHORT_PRESS);
