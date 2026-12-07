@@ -130,6 +130,14 @@ TEST_F(ControllerTest, JogStartsAManualMove) {
   EXPECT_EQ(motion_.lastJogAmount_, 100);
 }
 
+TEST_F(ControllerTest, JogRejectsZeroSteps) {
+  controller_.begin();
+
+  EXPECT_EQ(controller_.jog(0), ErrorCode::VALUE_OUT_OF_RANGE);
+  EXPECT_EQ(controller_.state(), State::IDLE);
+  EXPECT_EQ(motion_.jogCalls_, 0);
+}
+
 TEST_F(ControllerTest, ShortPressInIdleEntersSeek) {
   controller_.begin();
   button_.setEvent(ButtonEvent::SHORT_PRESS);

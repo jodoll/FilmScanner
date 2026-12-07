@@ -167,6 +167,9 @@ ErrorCode ScannerController::scanOneFrame() {
 }
 
 ErrorCode ScannerController::jog(int32_t amount) {
+  if (amount == 0) {
+    return ErrorCode::VALUE_OUT_OF_RANGE;
+  }
   const Result result = machine_.jog();
   if (result.error != ErrorCode::NONE) {
     return result.error;
