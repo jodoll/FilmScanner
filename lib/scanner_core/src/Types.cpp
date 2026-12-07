@@ -38,4 +38,22 @@ const char* toString(Mode mode) {
   return "";
 }
 
+const char* toString(StopReason reason) {
+  switch (reason) {
+    case StopReason::NONE:
+      return "none";
+    case StopReason::REQUEST:
+      return "request";
+    case StopReason::ABORT:
+      return "abort";
+    case StopReason::NOTCH_TIMEOUT:
+      return "notch_timeout";
+    case StopReason::MOTION_TIMEOUT:
+      return "motion_timeout";
+    case StopReason::ERROR:
+      return "error";
+  }
+  return "";
+}
+
 }  // namespace scanner

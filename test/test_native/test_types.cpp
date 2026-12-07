@@ -44,5 +44,25 @@ INSTANTIATE_TEST_SUITE_P(
                       ModeName{Mode::SINGLE, "SINGLE"},
                       ModeName{Mode::SHOOT, "SHOOT"}));
 
+using StopReasonName = std::pair<StopReason, const char*>;
+
+class StopReasonWireNameTest : public ::testing::TestWithParam<StopReasonName> {
+};
+
+TEST_P(StopReasonWireNameTest, RendersTheDocumentedName) {
+  EXPECT_STREQ(toString(GetParam().first), GetParam().second);
+}
+
+INSTANTIATE_TEST_SUITE_P(
+    DocumentedStopReasons, StopReasonWireNameTest,
+    ::testing::Values(StopReasonName{StopReason::NONE, "none"},
+                      StopReasonName{StopReason::REQUEST, "request"},
+                      StopReasonName{StopReason::ABORT, "abort"},
+                      StopReasonName{StopReason::NOTCH_TIMEOUT,
+                                     "notch_timeout"},
+                      StopReasonName{StopReason::MOTION_TIMEOUT,
+                                     "motion_timeout"},
+                      StopReasonName{StopReason::ERROR, "error"}));
+
 }  // namespace
 }  // namespace scanner
