@@ -93,8 +93,9 @@ bool StateMachine::stopRequested() const { return stopRequested_; }
 ErrorCode StateMachine::lastError() const { return lastError_; }
 
 Result StateMachine::apply(const detail::Transition& transition) {
+  const State previous = state();
   if (transition.errorAction == detail::ErrorAction::REJECT) {
-    return {state(), transition.error, StopReason::NONE,
+    return {previous, previous, transition.error, StopReason::NONE,
             static_cast<uint16_t>(Announcement::NONE)};
   }
 
@@ -113,7 +114,7 @@ Result StateMachine::apply(const detail::Transition& transition) {
   if (transition.next == State::IDLE || transition.next == State::FAULT) {
     stopRequested_ = false;
   }
-  return {state(), ErrorCode::NONE, transition.reason,
+  return {previous, state(), ErrorCode::NONE, transition.reason,
           transition.announcements};
 }
 

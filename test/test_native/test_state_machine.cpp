@@ -19,6 +19,7 @@ TEST(StateMachineBoot, MovesFromBootToIdle) {
 
   const Result result = machine.bootCompleted();
 
+  EXPECT_EQ(result.previous, State::BOOT);
   ASSERT_EQ(result.state, State::IDLE);
   EXPECT_EQ(machine.state(), State::IDLE);
   EXPECT_EQ(result.error, ErrorCode::NONE);
@@ -32,6 +33,7 @@ TEST(StateMachineStart, ContinuousRunEntersSeekInRunMode) {
 
   const Result result = machine.startContinuousRun();
 
+  EXPECT_EQ(result.previous, State::IDLE);
   ASSERT_EQ(result.state, State::SEEK);
   EXPECT_EQ(machine.state(), State::SEEK);
   EXPECT_EQ(machine.mode(), Mode::RUN);
@@ -47,6 +49,7 @@ TEST(StateMachineStart, SingleFrameEntersSeekInSingleMode) {
 
   const Result result = machine.scanOneFrame();
 
+  EXPECT_EQ(result.previous, State::IDLE);
   ASSERT_EQ(result.state, State::SEEK);
   EXPECT_EQ(machine.state(), State::SEEK);
   EXPECT_EQ(machine.mode(), Mode::SINGLE);
@@ -61,6 +64,7 @@ TEST(StateMachineShoot, CurrentFrameEntersCameraInShootMode) {
 
   const Result result = machine.shootCurrentFrame();
 
+  EXPECT_EQ(result.previous, State::IDLE);
   ASSERT_EQ(result.state, State::CAMERA);
   EXPECT_EQ(machine.state(), State::CAMERA);
   EXPECT_EQ(machine.mode(), Mode::SHOOT);
@@ -75,6 +79,7 @@ TEST(StateMachineJog, EntersJogWithoutMode) {
 
   const Result result = machine.jog();
 
+  EXPECT_EQ(result.previous, State::IDLE);
   ASSERT_EQ(result.state, State::JOG);
   EXPECT_EQ(machine.state(), State::JOG);
   EXPECT_EQ(machine.mode(), Mode::NONE);
@@ -96,10 +101,21 @@ TEST(StateMachineBoot, BootCompletedOutsideBootIsRejected) {
 
   const Result result = machine.bootCompleted();
 
+  EXPECT_EQ(result.previous, State::IDLE);
   ASSERT_EQ(result.error, ErrorCode::BUSY);
   EXPECT_EQ(machine.state(), State::IDLE);
   EXPECT_EQ(machine.mode(), Mode::NONE);
   EXPECT_EQ(result.announcements, static_cast<uint16_t>(Announcement::NONE));
+}
+
+TEST(StateMachineIdle, RejectedEventReportsNoStateChange) {
+  StateMachine machine = inIdle();
+
+  const Result result = machine.notchDetected();
+
+  EXPECT_EQ(result.previous, State::IDLE);
+  EXPECT_EQ(result.state, State::IDLE);
+  EXPECT_EQ(result.error, ErrorCode::BUSY);
 }
 
 StateMachine inSeek() {
@@ -179,6 +195,7 @@ TEST(StateMachineSeek, NotchDetectedEntersStopping) {
 
   const Result result = machine.notchDetected();
 
+  EXPECT_EQ(result.previous, State::SEEK);
   ASSERT_EQ(result.state, State::STOPPING);
   EXPECT_EQ(machine.state(), State::STOPPING);
   EXPECT_EQ(machine.mode(), Mode::RUN);
@@ -187,11 +204,21 @@ TEST(StateMachineSeek, NotchDetectedEntersStopping) {
   EXPECT_EQ(result.announcements, static_cast<uint16_t>(Announcement::NOTCH));
 }
 
+TEST(StateMachineSeek, ReportsTheStateBeforeTheEvent) {
+  StateMachine machine = inSeek();
+
+  const Result result = machine.notchDetected();
+
+  EXPECT_EQ(result.previous, State::SEEK);
+  EXPECT_EQ(result.state, State::STOPPING);
+}
+
 TEST(StateMachineSeek, NotchTimeoutInRunEndsTheRun) {
   StateMachine machine = inSeek();
 
   const Result result = machine.notchTimedOut();
 
+  EXPECT_EQ(result.previous, State::SEEK);
   ASSERT_EQ(result.state, State::IDLE);
   EXPECT_EQ(machine.state(), State::IDLE);
   EXPECT_EQ(machine.mode(), Mode::NONE);
@@ -207,6 +234,7 @@ TEST(StateMachineSeek, NotchTimeoutInSingleFailsTheStep) {
 
   const Result result = machine.notchTimedOut();
 
+  EXPECT_EQ(result.previous, State::SEEK);
   ASSERT_EQ(result.state, State::IDLE);
   EXPECT_EQ(machine.state(), State::IDLE);
   EXPECT_EQ(machine.mode(), Mode::NONE);
@@ -222,6 +250,7 @@ TEST(StateMachineSeek, SeekBudgetExhaustedInRunEndsTheRun) {
 
   const Result result = machine.motionCompleted();
 
+  EXPECT_EQ(result.previous, State::SEEK);
   ASSERT_EQ(result.state, State::IDLE);
   EXPECT_EQ(machine.state(), State::IDLE);
   EXPECT_EQ(machine.mode(), Mode::NONE);
@@ -237,6 +266,7 @@ TEST(StateMachineSeek, SeekBudgetExhaustedInSingleFailsTheStep) {
 
   const Result result = machine.motionCompleted();
 
+  EXPECT_EQ(result.previous, State::SEEK);
   ASSERT_EQ(result.state, State::IDLE);
   EXPECT_EQ(machine.state(), State::IDLE);
   EXPECT_EQ(machine.mode(), Mode::NONE);
@@ -252,6 +282,7 @@ TEST(StateMachineCamera, StopInShootStopsTheShot) {
 
   const Result result = machine.stop();
 
+  EXPECT_EQ(result.previous, State::CAMERA);
   ASSERT_EQ(result.state, State::IDLE);
   EXPECT_EQ(machine.state(), State::IDLE);
   EXPECT_EQ(machine.mode(), Mode::NONE);
@@ -266,6 +297,7 @@ TEST(StateMachineJog, MotionCompletedEndsTheJog) {
 
   const Result result = machine.motionCompleted();
 
+  EXPECT_EQ(result.previous, State::JOG);
   ASSERT_EQ(result.state, State::IDLE);
   EXPECT_EQ(machine.state(), State::IDLE);
   EXPECT_EQ(machine.mode(), Mode::NONE);
@@ -280,6 +312,7 @@ TEST(StateMachineJog, StopStopsTheJog) {
 
   const Result result = machine.stop();
 
+  EXPECT_EQ(result.previous, State::JOG);
   ASSERT_EQ(result.state, State::IDLE);
   EXPECT_EQ(machine.state(), State::IDLE);
   EXPECT_EQ(machine.mode(), Mode::NONE);
@@ -294,6 +327,7 @@ TEST(StateMachineAbort, AbortInSeekEndsTheRun) {
 
   const Result result = machine.abort();
 
+  EXPECT_EQ(result.previous, State::SEEK);
   ASSERT_EQ(result.state, State::IDLE);
   EXPECT_EQ(machine.state(), State::IDLE);
   EXPECT_EQ(machine.mode(), Mode::NONE);
@@ -321,9 +355,11 @@ class ButtonPress : public ::testing::TestWithParam<ButtonCase> {};
 TEST_P(ButtonPress, StartsARunAndClearsTheError) {
   const ButtonCase testCase = GetParam();
   StateMachine machine = testCase.makeMachine();
+  const State previous = machine.state();
 
   const Result result = (machine.*testCase.event)();
 
+  EXPECT_EQ(result.previous, previous);
   ASSERT_EQ(result.state, State::SEEK);
   EXPECT_EQ(machine.state(), State::SEEK);
   EXPECT_EQ(machine.mode(), Mode::RUN);
@@ -353,6 +389,7 @@ TEST(StateMachineBoot, ShortPressInBootIsRejected) {
 
   const Result result = machine.buttonPressedShort();
 
+  EXPECT_EQ(result.previous, State::BOOT);
   ASSERT_EQ(result.error, ErrorCode::BUSY);
   EXPECT_EQ(machine.state(), State::BOOT);
   EXPECT_EQ(machine.mode(), Mode::NONE);
@@ -364,6 +401,7 @@ TEST(StateMachineBoot, LongPressInBootIsRejected) {
 
   const Result result = machine.buttonPressedLong();
 
+  EXPECT_EQ(result.previous, State::BOOT);
   ASSERT_EQ(result.error, ErrorCode::BUSY);
   EXPECT_EQ(machine.state(), State::BOOT);
   EXPECT_EQ(machine.mode(), Mode::NONE);
@@ -383,6 +421,7 @@ TEST_P(RunShortPress, LatchesStopAndFinishesTheFrame) {
 
   const Result result = machine.buttonPressedShort();
 
+  EXPECT_EQ(result.previous, current);
   EXPECT_EQ(result.state, current);
   EXPECT_EQ(machine.state(), current);
   EXPECT_EQ(machine.mode(), Mode::RUN);
@@ -402,6 +441,16 @@ INSTANTIATE_TEST_SUITE_P(
       return info.param.name;
     });
 
+TEST(StateMachineSeek, LatchedStopReportsNoStateChange) {
+  StateMachine machine = inSeek();
+
+  const Result result = machine.buttonPressedShort();
+
+  EXPECT_EQ(result.previous, State::SEEK);
+  EXPECT_EQ(result.state, State::SEEK);
+  EXPECT_EQ(result.error, ErrorCode::NONE);
+}
+
 struct ImmediateStopCase {
   const char* name;
   StateMachine (*makeMachine)();
@@ -412,9 +461,11 @@ class ShortPressStopsNow : public ::testing::TestWithParam<ImmediateStopCase> {}
 
 TEST_P(ShortPressStopsNow, EndsTheActivityImmediately) {
   StateMachine machine = GetParam().makeMachine();
+  const State previous = machine.state();
 
   const Result result = machine.buttonPressedShort();
 
+  EXPECT_EQ(result.previous, previous);
   ASSERT_EQ(result.state, State::IDLE);
   EXPECT_EQ(machine.state(), State::IDLE);
   EXPECT_EQ(machine.mode(), Mode::NONE);
@@ -452,9 +503,11 @@ class LongPressAborts : public ::testing::TestWithParam<LongPressCase> {};
 
 TEST_P(LongPressAborts, AbortsTheActivity) {
   StateMachine machine = GetParam().makeMachine();
+  const State previous = machine.state();
 
   const Result result = machine.buttonPressedLong();
 
+  EXPECT_EQ(result.previous, previous);
   ASSERT_EQ(result.state, State::IDLE);
   EXPECT_EQ(machine.state(), State::IDLE);
   EXPECT_EQ(machine.mode(), Mode::NONE);
@@ -491,6 +544,7 @@ TEST(StateMachineSeek, ShortPressWhileStopPendingChangesNothing) {
 
   const Result result = machine.buttonPressedShort();
 
+  EXPECT_EQ(result.previous, State::SEEK);
   EXPECT_EQ(result.state, State::SEEK);
   EXPECT_EQ(machine.state(), State::SEEK);
   EXPECT_TRUE(machine.stopRequested());
@@ -503,6 +557,7 @@ TEST(StateMachineIdle, StopInIdleStaysIdle) {
 
   const Result result = machine.stop();
 
+  EXPECT_EQ(result.previous, State::IDLE);
   ASSERT_EQ(result.state, State::IDLE);
   EXPECT_EQ(machine.state(), State::IDLE);
   EXPECT_EQ(machine.mode(), Mode::NONE);
@@ -516,6 +571,7 @@ TEST(StateMachineIdle, AbortInIdleStaysIdle) {
 
   const Result result = machine.abort();
 
+  EXPECT_EQ(result.previous, State::IDLE);
   ASSERT_EQ(result.state, State::IDLE);
   EXPECT_EQ(machine.state(), State::IDLE);
   EXPECT_EQ(machine.mode(), Mode::NONE);
@@ -529,6 +585,7 @@ TEST(StateMachineFault, StartContinuousRunFromFaultStartsARunAndClearsTheError) 
 
   const Result result = machine.startContinuousRun();
 
+  EXPECT_EQ(result.previous, State::FAULT);
   ASSERT_EQ(result.state, State::SEEK);
   EXPECT_EQ(machine.state(), State::SEEK);
   EXPECT_EQ(machine.mode(), Mode::RUN);
@@ -543,8 +600,10 @@ TEST(StateMachineFault, DriverFaultClearsALatchedStopRequest) {
   StateMachine machine = inSeek();
   machine.stop();
 
-  machine.driverFaultDetected();
+  const Result result = machine.driverFaultDetected();
 
+  EXPECT_EQ(result.previous, State::SEEK);
+  EXPECT_EQ(result.state, State::FAULT);
   EXPECT_EQ(machine.state(), State::FAULT);
   EXPECT_FALSE(machine.stopRequested());
 }
@@ -554,6 +613,7 @@ TEST(StateMachineFault, DriverFaultInSeekEntersFault) {
 
   const Result result = machine.driverFaultDetected();
 
+  EXPECT_EQ(result.previous, State::SEEK);
   ASSERT_EQ(result.state, State::FAULT);
   EXPECT_EQ(machine.state(), State::FAULT);
   EXPECT_EQ(machine.mode(), Mode::NONE);
@@ -571,6 +631,7 @@ TEST(StateMachineFault, StopFromFaultReturnsToIdleAndClearsTheError) {
 
   const Result result = machine.stop();
 
+  EXPECT_EQ(result.previous, State::FAULT);
   ASSERT_EQ(result.state, State::IDLE);
   EXPECT_EQ(machine.state(), State::IDLE);
   EXPECT_EQ(machine.mode(), Mode::NONE);
@@ -587,6 +648,7 @@ TEST(StateMachineFault, AbortFromFaultReturnsToIdleAndClearsTheError) {
 
   const Result result = machine.abort();
 
+  EXPECT_EQ(result.previous, State::FAULT);
   ASSERT_EQ(result.state, State::IDLE);
   EXPECT_EQ(machine.state(), State::IDLE);
   EXPECT_EQ(machine.mode(), Mode::NONE);
@@ -603,6 +665,7 @@ TEST(StateMachineStopping, MotionCompletedEntersOffsetInRunMode) {
 
   const Result result = machine.motionCompleted();
 
+  EXPECT_EQ(result.previous, State::STOPPING);
   ASSERT_EQ(result.state, State::OFFSET);
   EXPECT_EQ(machine.state(), State::OFFSET);
   EXPECT_EQ(machine.mode(), Mode::RUN);
@@ -616,6 +679,7 @@ TEST(StateMachineOffset, MotionCompletedEntersCameraInRunMode) {
 
   const Result result = machine.motionCompleted();
 
+  EXPECT_EQ(result.previous, State::OFFSET);
   ASSERT_EQ(result.state, State::CAMERA);
   EXPECT_EQ(machine.state(), State::CAMERA);
   EXPECT_EQ(machine.mode(), Mode::RUN);
@@ -630,6 +694,7 @@ TEST(StateMachineCamera, PictureTakenAfterRunFrameEntersSeek) {
 
   const Result result = machine.pictureTaken();
 
+  EXPECT_EQ(result.previous, State::CAMERA);
   ASSERT_EQ(result.state, State::SEEK);
   EXPECT_EQ(machine.state(), State::SEEK);
   EXPECT_EQ(machine.mode(), Mode::RUN);
@@ -645,6 +710,7 @@ TEST(StateMachineCamera, PictureTakenWithStopRequestedEndsTheRun) {
 
   const Result result = machine.pictureTaken();
 
+  EXPECT_EQ(result.previous, State::CAMERA);
   ASSERT_EQ(result.state, State::IDLE);
   EXPECT_EQ(machine.state(), State::IDLE);
   EXPECT_EQ(machine.mode(), Mode::NONE);
@@ -661,6 +727,7 @@ TEST(StateMachineCamera, PictureTakenInShootEndsTheShoot) {
 
   const Result result = machine.pictureTaken();
 
+  EXPECT_EQ(result.previous, State::CAMERA);
   ASSERT_EQ(result.state, State::IDLE);
   EXPECT_EQ(machine.state(), State::IDLE);
   EXPECT_EQ(machine.mode(), Mode::NONE);
@@ -675,6 +742,7 @@ TEST(StateMachineCamera, PictureTakenInSingleEndsTheStep) {
 
   const Result result = machine.pictureTaken();
 
+  EXPECT_EQ(result.previous, State::CAMERA);
   ASSERT_EQ(result.state, State::IDLE);
   EXPECT_EQ(machine.state(), State::IDLE);
   EXPECT_EQ(machine.mode(), Mode::NONE);
@@ -699,6 +767,7 @@ TEST_P(RunFrameStop, StopsAfterFrameAndStaysInState) {
 
   const Result result = machine.stop();
 
+  EXPECT_EQ(result.previous, expectedState);
   ASSERT_EQ(result.error, ErrorCode::NONE);
   EXPECT_TRUE(machine.stopRequested());
   EXPECT_EQ(machine.state(), expectedState);
@@ -728,9 +797,11 @@ class SingleFrameStop : public ::testing::TestWithParam<SingleFrameStopCase> {};
 TEST_P(SingleFrameStop, StopsImmediatelyAndGoesIdle) {
   const SingleFrameStopCase testCase = GetParam();
   StateMachine machine = testCase.makeMachine();
+  const State previous = machine.state();
 
   const Result result = machine.stop();
 
+  EXPECT_EQ(result.previous, previous);
   ASSERT_EQ(result.error, ErrorCode::NONE);
   EXPECT_EQ(machine.state(), State::IDLE);
   EXPECT_EQ(machine.mode(), Mode::NONE);
@@ -762,9 +833,11 @@ class Abort : public ::testing::TestWithParam<AbortCase> {};
 TEST_P(Abort, GoesIdleWithTheModeStopAnnouncement) {
   const AbortCase testCase = GetParam();
   StateMachine machine = testCase.makeMachine();
+  const State previous = machine.state();
 
   const Result result = machine.abort();
 
+  EXPECT_EQ(result.previous, previous);
   ASSERT_EQ(result.state, State::IDLE);
   EXPECT_EQ(machine.state(), State::IDLE);
   EXPECT_EQ(machine.mode(), Mode::NONE);
@@ -809,9 +882,11 @@ class Fault : public ::testing::TestWithParam<FaultCase> {};
 TEST_P(Fault, EntersFaultAndStoresDriverFault) {
   const FaultCase testCase = GetParam();
   StateMachine machine = testCase.makeMachine();
+  const State previous = machine.state();
 
   const Result result = machine.driverFaultDetected();
 
+  EXPECT_EQ(result.previous, previous);
   ASSERT_EQ(result.state, State::FAULT);
   EXPECT_EQ(machine.state(), State::FAULT);
   EXPECT_EQ(machine.mode(), Mode::NONE);
@@ -875,6 +950,7 @@ TEST_P(StartRejection, ReturnsBusyAndLeavesStateUnchanged) {
 
   const Result result = (machine.*testCase.event)();
 
+  EXPECT_EQ(result.previous, testCase.expectedState);
   ASSERT_EQ(result.error, ErrorCode::BUSY);
   EXPECT_EQ(result.state, testCase.expectedState);
   EXPECT_EQ(machine.state(), testCase.expectedState);

@@ -69,6 +69,7 @@ enum class Announcement : uint16_t {
 };
 
 struct Result {
+  State      previous;
   State      state;
   ErrorCode  error;          // NONE if the call was accepted
   StopReason reason;         // NONE unless this transition stopped something
