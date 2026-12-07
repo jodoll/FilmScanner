@@ -8,6 +8,7 @@
 #include "scanner_core/IEventSink.h"
 #include "scanner_core/IMotionController.h"
 #include "scanner_core/INotchSensor.h"
+#include "scanner_core/IStatusSink.h"
 #include "scanner_core/RunConfig.h"
 #include "scanner_core/StateMachine.h"
 
@@ -19,7 +20,8 @@ class ScannerController {
  public:
   ScannerController(IMotionController& motion, INotchSensor& notch,
                     IButton& button, ICamera& camera, IClock& clock,
-                    IEventSink& events, const RunConfig& config);
+                    IEventSink& events, IStatusSink& status,
+                    const RunConfig& config);
 
   void begin();
   void tick();
@@ -51,9 +53,11 @@ class ScannerController {
   ICamera& camera_;
   IClock& clock_;
   IEventSink& events_;
+  IStatusSink& status_;
   RunConfig config_;
   StateMachine machine_;
   uint32_t seekDeadlineMs_ = 0;
+  uint32_t statusDeadlineMs_ = 0;
   uint32_t frames_ = 0;
   uint32_t runFrames_ = 0;
   int32_t pendingJogAmount_ = 0;

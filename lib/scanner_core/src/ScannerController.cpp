@@ -23,7 +23,7 @@ bool hasAnnouncement(uint16_t announcements, Announcement fact) {
 ScannerController::ScannerController(IMotionController& motion,
                                      INotchSensor& notch, IButton& button,
                                      ICamera& camera, IClock& clock,
-                                     IEventSink& events,
+                                     IEventSink& events, IStatusSink& status,
                                      const RunConfig& config)
     : motion_(motion),
       notch_(notch),
@@ -31,9 +31,13 @@ ScannerController::ScannerController(IMotionController& motion,
       camera_(camera),
       clock_(clock),
       events_(events),
+      status_(status),
       config_(config) {}
 
-void ScannerController::begin() { applyResult(machine_.bootCompleted()); }
+void ScannerController::begin() {
+  applyResult(machine_.bootCompleted());
+  statusDeadlineMs_ = clock_.nowMs() + config_.statusPeriodMs;
+}
 
 void ScannerController::tick() {
   handleButtonEvent(button_.consumeEvent());
@@ -49,6 +53,11 @@ void ScannerController::tick() {
   if (machine_.state() == State::SEEK &&
       hasReached(clock_.nowMs(), seekDeadlineMs_)) {
     applyResult(machine_.notchTimedOut());
+  }
+  if (config_.statusPeriodMs > 0 &&
+      hasReached(clock_.nowMs(), statusDeadlineMs_)) {
+    status_.write(snapshot());
+    statusDeadlineMs_ = clock_.nowMs() + config_.statusPeriodMs;
   }
 }
 

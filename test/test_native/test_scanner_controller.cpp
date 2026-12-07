@@ -6,6 +6,7 @@
 #include "fakes/FakeEventSink.h"
 #include "fakes/FakeMotionController.h"
 #include "fakes/FakeNotchSensor.h"
+#include "fakes/FakeStatusSink.h"
 #include "scanner_core/ScannerController.h"
 
 namespace scanner {
@@ -13,6 +14,7 @@ namespace {
 
 constexpr uint16_t kNotchTimeoutMs = 15000;
 constexpr uint16_t kStatusPeriodDisabled = 0;
+constexpr uint16_t kStatusPeriodMs = 1000;
 
 class ControllerTest : public ::testing::Test {
  protected:
@@ -22,9 +24,24 @@ class ControllerTest : public ::testing::Test {
   FakeCamera camera_;
   FakeClock clock_;
   FakeEventSink events_;
+  FakeStatusSink status_;
   ScannerController controller_{
-      motion_, notch_, button_, camera_, clock_, events_,
+      motion_, notch_, button_, camera_, clock_, events_, status_,
       RunConfig{kNotchTimeoutMs, kStatusPeriodDisabled}};
+};
+
+class PeriodicStatusTest : public ::testing::Test {
+ protected:
+  FakeMotionController motion_;
+  FakeNotchSensor notch_;
+  FakeButton button_;
+  FakeCamera camera_;
+  FakeClock clock_;
+  FakeEventSink events_;
+  FakeStatusSink status_;
+  ScannerController controller_{
+      motion_, notch_, button_, camera_, clock_, events_, status_,
+      RunConfig{kNotchTimeoutMs, kStatusPeriodMs}};
 };
 
 TEST_F(ControllerTest, StartsInBootUntilBeginCompletes) {
@@ -295,6 +312,16 @@ TEST_F(ControllerTest, SnapshotReportsTheCurrentStatus) {
   EXPECT_EQ(status.runFrames, 0u);
   EXPECT_EQ(status.lastError, ErrorCode::NONE);
   EXPECT_EQ(status.uptimeMs, 12345u);
+}
+
+TEST_F(PeriodicStatusTest, WritesAStatusWhenThePeriodElapses) {
+  controller_.begin();
+  clock_.advance(kStatusPeriodMs);
+
+  controller_.tick();
+
+  ASSERT_EQ(status_.writeCalls_, 1);
+  EXPECT_EQ(status_.last_.state, State::IDLE);
 }
 
 TEST_F(ControllerTest, ShortPressInIdleEntersSeek) {

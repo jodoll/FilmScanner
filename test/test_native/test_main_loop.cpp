@@ -6,6 +6,7 @@
 #include "fakes/FakeEventSink.h"
 #include "fakes/FakeMotionController.h"
 #include "fakes/FakeNotchSensor.h"
+#include "fakes/FakeStatusSink.h"
 #include "scanner_core/MainLoop.h"
 #include "scanner_core/ScannerController.h"
 
@@ -20,8 +21,9 @@ class MainLoopTest : public ::testing::Test {
   FakeCamera camera_;
   FakeClock clock_;
   FakeEventSink events_;
+  FakeStatusSink status_;
   ScannerController controller_{motion_, notch_, button_, camera_, clock_,
-                                events_, RunConfig{15000, 0}};
+                                events_, status_, RunConfig{15000, 0}};
   MainLoop loop_{notch_, button_, motion_, camera_, controller_};
 };
 
