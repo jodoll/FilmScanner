@@ -314,6 +314,16 @@ TEST_F(ControllerTest, EnableOutsideIdleIsRejected) {
   EXPECT_EQ(events_.at(0).type, EventType::RUN_STARTED);
 }
 
+TEST_F(ControllerTest, DisableOutsideIdleIsRejected) {
+  controller_.begin();
+  ASSERT_EQ(controller_.startContinuousRun(), ErrorCode::NONE);
+
+  EXPECT_EQ(controller_.disable(), ErrorCode::BUSY);
+  EXPECT_EQ(motion_.disableCalls_, 0);
+  ASSERT_EQ(events_.count(), 1);
+  EXPECT_EQ(events_.at(0).type, EventType::RUN_STARTED);
+}
+
 TEST_F(ControllerTest, SnapshotReportsTheCurrentStatus) {
   controller_.begin();
   motion_.position_ = 1358;
