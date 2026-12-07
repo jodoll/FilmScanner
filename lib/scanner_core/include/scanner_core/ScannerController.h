@@ -25,6 +25,7 @@ class ScannerController {
   void tick();
 
   ErrorCode scanOneFrame();
+  ErrorCode jog(int32_t amount);
 
   State state() const;
   Mode mode() const;
@@ -48,6 +49,7 @@ class ScannerController {
   uint32_t seekDeadlineMs_ = 0;
   uint32_t frames_ = 0;
   uint32_t runFrames_ = 0;
+  int32_t pendingJogAmount_ = 0;
 };
 
 }  // namespace scanner

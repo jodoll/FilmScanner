@@ -121,6 +121,15 @@ TEST_F(ControllerTest, SingleFrameStopReportsTheReason) {
   EXPECT_EQ(controller_.state(), State::IDLE);
 }
 
+TEST_F(ControllerTest, JogStartsAManualMove) {
+  controller_.begin();
+
+  EXPECT_EQ(controller_.jog(100), ErrorCode::NONE);
+  EXPECT_EQ(controller_.state(), State::JOG);
+  EXPECT_EQ(motion_.jogCalls_, 1);
+  EXPECT_EQ(motion_.lastJogAmount_, 100);
+}
+
 TEST_F(ControllerTest, ShortPressInIdleEntersSeek) {
   controller_.begin();
   button_.setEvent(ButtonEvent::SHORT_PRESS);

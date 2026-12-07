@@ -143,13 +143,15 @@ void ScannerController::runEntryActions(State state) {
     case State::CAMERA:
       camera_.start();
       break;
+    case State::JOG:
+      motion_.startJog(pendingJogAmount_);
+      break;
     case State::IDLE:
     case State::FAULT:
       motion_.idle();
       break;
     case State::BOOT:
     case State::STOPPING:
-    case State::JOG:
       break;
   }
 }
@@ -160,6 +162,16 @@ ErrorCode ScannerController::scanOneFrame() {
     return result.error;
   }
   runFrames_ = 0;
+  applyResult(result);
+  return ErrorCode::NONE;
+}
+
+ErrorCode ScannerController::jog(int32_t amount) {
+  const Result result = machine_.jog();
+  if (result.error != ErrorCode::NONE) {
+    return result.error;
+  }
+  pendingJogAmount_ = amount;
   applyResult(result);
   return ErrorCode::NONE;
 }
