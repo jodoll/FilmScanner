@@ -28,6 +28,31 @@ class ControllerTest : public ::testing::Test {
   ScannerController controller_{
       motion_, notch_, button_, camera_, clock_, events_, status_,
       RunConfig{kNotchTimeoutMs, kStatusPeriodDisabled}};
+
+  void shortPress() {
+    button_.setEvent(ButtonEvent::SHORT_PRESS);
+    controller_.tick();
+  }
+
+  void longPress() {
+    button_.setEvent(ButtonEvent::LONG_PRESS);
+    controller_.tick();
+  }
+
+  void closeNotch() {
+    notch_.setClosedEvent();
+    controller_.tick();
+  }
+
+  void completeMove() {
+    motion_.finishMove();
+    controller_.tick();
+  }
+
+  void completeShot() {
+    camera_.setDone();
+    controller_.tick();
+  }
 };
 
 class PeriodicStatusTest : public ::testing::Test {
@@ -65,26 +90,17 @@ TEST_F(ControllerTest, ScanOneFrameStartsASingleFrameFromIdle) {
 
 TEST_F(ControllerTest, ScanOneFrameResetsTheFrameIndex) {
   controller_.begin();
-  button_.setEvent(ButtonEvent::SHORT_PRESS);
-  controller_.tick();
-  notch_.setClosedEvent();
-  controller_.tick();
-  motion_.finishMove();
-  controller_.tick();
-  motion_.finishMove();
-  controller_.tick();
-  camera_.setDone();
-  controller_.tick();
-  button_.setEvent(ButtonEvent::LONG_PRESS);
-  controller_.tick();
+  shortPress();
+  closeNotch();
+  completeMove();
+  completeMove();
+  completeShot();
+  longPress();
 
   ASSERT_EQ(controller_.scanOneFrame(), ErrorCode::NONE);
-  notch_.setClosedEvent();
-  controller_.tick();
-  motion_.finishMove();
-  controller_.tick();
-  motion_.finishMove();
-  controller_.tick();
+  closeNotch();
+  completeMove();
+  completeMove();
 
   ASSERT_GT(events_.count(), 0);
   const Event& lastEvent = events_.at(events_.count() - 1);
@@ -95,16 +111,12 @@ TEST_F(ControllerTest, ScanOneFrameResetsTheFrameIndex) {
 TEST_F(ControllerTest, SingleFrameDoneReportsThePosition) {
   controller_.begin();
   ASSERT_EQ(controller_.scanOneFrame(), ErrorCode::NONE);
-  notch_.setClosedEvent();
-  controller_.tick();
-  motion_.finishMove();
-  controller_.tick();
-  motion_.finishMove();
-  controller_.tick();
+  closeNotch();
+  completeMove();
+  completeMove();
   motion_.position_ = 1358;
 
-  camera_.setDone();
-  controller_.tick();
+  completeShot();
 
   ASSERT_GT(events_.count(), 0);
   const Event& lastEvent = events_.at(events_.count() - 1);
@@ -140,8 +152,7 @@ TEST_F(ControllerTest, SingleFrameStopReportsTheReason) {
   controller_.begin();
   ASSERT_EQ(controller_.scanOneFrame(), ErrorCode::NONE);
 
-  button_.setEvent(ButtonEvent::SHORT_PRESS);
-  controller_.tick();
+  shortPress();
 
   ASSERT_EQ(events_.count(), 1);
   EXPECT_EQ(events_.at(0).type, EventType::STEP_STOPPED);
@@ -171,8 +182,7 @@ TEST_F(ControllerTest, JogDoneReportsTheStepsAndPosition) {
   ASSERT_EQ(controller_.jog(100), ErrorCode::NONE);
   motion_.position_ = 100;
 
-  motion_.finishMove();
-  controller_.tick();
+  completeMove();
 
   ASSERT_EQ(events_.count(), 1);
   EXPECT_EQ(events_.at(0).type, EventType::JOG_DONE);
@@ -184,8 +194,7 @@ TEST_F(ControllerTest, JogStopReportsTheReason) {
   controller_.begin();
   ASSERT_EQ(controller_.jog(-100), ErrorCode::NONE);
 
-  button_.setEvent(ButtonEvent::SHORT_PRESS);
-  controller_.tick();
+  shortPress();
 
   ASSERT_EQ(events_.count(), 1);
   EXPECT_EQ(events_.at(0).type, EventType::JOG_STOPPED);
@@ -206,8 +215,7 @@ TEST_F(ControllerTest, ShotDoneEmitsShotDone) {
   controller_.begin();
   ASSERT_EQ(controller_.shootCurrentFrame(), ErrorCode::NONE);
 
-  camera_.setDone();
-  controller_.tick();
+  completeShot();
 
   ASSERT_EQ(events_.count(), 1);
   EXPECT_EQ(events_.at(0).type, EventType::SHOT_DONE);
@@ -218,8 +226,7 @@ TEST_F(ControllerTest, ShotStopReportsTheReason) {
   controller_.begin();
   ASSERT_EQ(controller_.shootCurrentFrame(), ErrorCode::NONE);
 
-  button_.setEvent(ButtonEvent::SHORT_PRESS);
-  controller_.tick();
+  shortPress();
 
   ASSERT_EQ(events_.count(), 1);
   EXPECT_EQ(events_.at(0).type, EventType::SHOT_STOPPED);
@@ -239,8 +246,7 @@ TEST_F(ControllerTest, AbortInIdleHaltsAndIdlesTheMotor) {
 
 TEST_F(ControllerTest, AbortDuringARunHaltsAndEndsTheRun) {
   controller_.begin();
-  button_.setEvent(ButtonEvent::SHORT_PRESS);
-  controller_.tick();
+  shortPress();
 
   EXPECT_EQ(controller_.abort(), ErrorCode::NONE);
   EXPECT_EQ(controller_.state(), State::IDLE);
@@ -262,20 +268,15 @@ TEST_F(ControllerTest, StartBeginsAContinuousRun) {
 
 TEST_F(ControllerTest, StopDuringARunEndsAfterTheCurrentFrame) {
   controller_.begin();
-  button_.setEvent(ButtonEvent::SHORT_PRESS);
-  controller_.tick();
+  shortPress();
 
   EXPECT_EQ(controller_.stop(), ErrorCode::NONE);
   EXPECT_EQ(controller_.state(), State::SEEK);
 
-  notch_.setClosedEvent();
-  controller_.tick();
-  motion_.finishMove();
-  controller_.tick();
-  motion_.finishMove();
-  controller_.tick();
-  camera_.setDone();
-  controller_.tick();
+  closeNotch();
+  completeMove();
+  completeMove();
+  completeShot();
 
   EXPECT_EQ(controller_.state(), State::IDLE);
   const Event& lastEvent = events_.at(events_.count() - 1);
@@ -357,29 +358,25 @@ TEST_F(PeriodicStatusTest, WritesAStatusWhenThePeriodElapses) {
 
 TEST_F(ControllerTest, ShortPressInIdleEntersSeek) {
   controller_.begin();
-  button_.setEvent(ButtonEvent::SHORT_PRESS);
 
-  controller_.tick();
+  shortPress();
 
   EXPECT_EQ(controller_.state(), State::SEEK);
 }
 
 TEST_F(ControllerTest, ShortPressInIdleStartsTheSeek) {
   controller_.begin();
-  button_.setEvent(ButtonEvent::SHORT_PRESS);
 
-  controller_.tick();
+  shortPress();
 
   EXPECT_EQ(motion_.seekCalls_, 1);
 }
 
 TEST_F(ControllerTest, NotchInSeekStopsAndEntersStopping) {
   controller_.begin();
-  button_.setEvent(ButtonEvent::SHORT_PRESS);
-  controller_.tick();
+  shortPress();
 
-  notch_.setClosedEvent();
-  controller_.tick();
+  closeNotch();
 
   EXPECT_EQ(controller_.state(), State::STOPPING);
   EXPECT_EQ(motion_.stopCalls_, 1);
@@ -387,13 +384,10 @@ TEST_F(ControllerTest, NotchInSeekStopsAndEntersStopping) {
 
 TEST_F(ControllerTest, MotionCompletionAfterStoppingAppliesTheOffset) {
   controller_.begin();
-  button_.setEvent(ButtonEvent::SHORT_PRESS);
-  controller_.tick();
-  notch_.setClosedEvent();
-  controller_.tick();
+  shortPress();
+  closeNotch();
 
-  motion_.finishMove();
-  controller_.tick();
+  completeMove();
 
   EXPECT_EQ(controller_.state(), State::OFFSET);
   EXPECT_EQ(motion_.offsetCalls_, 1);
@@ -401,15 +395,11 @@ TEST_F(ControllerTest, MotionCompletionAfterStoppingAppliesTheOffset) {
 
 TEST_F(ControllerTest, MotionCompletionAfterOffsetStartsTheCamera) {
   controller_.begin();
-  button_.setEvent(ButtonEvent::SHORT_PRESS);
-  controller_.tick();
-  notch_.setClosedEvent();
-  controller_.tick();
-  motion_.finishMove();
-  controller_.tick();
+  shortPress();
+  closeNotch();
+  completeMove();
 
-  motion_.finishMove();
-  controller_.tick();
+  completeMove();
 
   EXPECT_EQ(controller_.state(), State::CAMERA);
   EXPECT_EQ(camera_.startCalls_, 1);
@@ -418,13 +408,10 @@ TEST_F(ControllerTest, MotionCompletionAfterOffsetStartsTheCamera) {
 TEST_F(ControllerTest, ZeroOffsetReachesTheCameraOnTheNextTick) {
   controller_.begin();
   motion_.movesOnOffset_ = false;
-  button_.setEvent(ButtonEvent::SHORT_PRESS);
-  controller_.tick();
-  notch_.setClosedEvent();
-  controller_.tick();
-  motion_.finishMove();
+  shortPress();
+  closeNotch();
+  completeMove();
 
-  controller_.tick();
   EXPECT_EQ(controller_.state(), State::OFFSET);
 
   controller_.tick();
@@ -436,8 +423,7 @@ TEST_F(ControllerTest, ZeroOffsetReachesTheCameraOnTheNextTick) {
 TEST_F(ControllerTest, NotchInIdleDoesNotIdleTheMotorAgain) {
   controller_.begin();
 
-  notch_.setClosedEvent();
-  controller_.tick();
+  closeNotch();
 
   EXPECT_EQ(controller_.state(), State::IDLE);
   EXPECT_EQ(motion_.idleCalls_, 1);
@@ -445,15 +431,11 @@ TEST_F(ControllerTest, NotchInIdleDoesNotIdleTheMotorAgain) {
 
 TEST_F(ControllerTest, NotchInOffsetDoesNotRepeatTheOffset) {
   controller_.begin();
-  button_.setEvent(ButtonEvent::SHORT_PRESS);
-  controller_.tick();
-  notch_.setClosedEvent();
-  controller_.tick();
-  motion_.finishMove();
-  controller_.tick();
+  shortPress();
+  closeNotch();
+  completeMove();
 
-  notch_.setClosedEvent();
-  controller_.tick();
+  closeNotch();
 
   EXPECT_EQ(controller_.state(), State::OFFSET);
   EXPECT_EQ(motion_.offsetCalls_, 1);
@@ -461,17 +443,12 @@ TEST_F(ControllerTest, NotchInOffsetDoesNotRepeatTheOffset) {
 
 TEST_F(ControllerTest, NotchInCameraDoesNotRestartTheShot) {
   controller_.begin();
-  button_.setEvent(ButtonEvent::SHORT_PRESS);
-  controller_.tick();
-  notch_.setClosedEvent();
-  controller_.tick();
-  motion_.finishMove();
-  controller_.tick();
-  motion_.finishMove();
-  controller_.tick();
+  shortPress();
+  closeNotch();
+  completeMove();
+  completeMove();
 
-  notch_.setClosedEvent();
-  controller_.tick();
+  closeNotch();
 
   EXPECT_EQ(controller_.state(), State::CAMERA);
   EXPECT_EQ(camera_.startCalls_, 1);
@@ -479,17 +456,12 @@ TEST_F(ControllerTest, NotchInCameraDoesNotRestartTheShot) {
 
 TEST_F(ControllerTest, CameraDoneAfterRunFrameStartsTheNextSeek) {
   controller_.begin();
-  button_.setEvent(ButtonEvent::SHORT_PRESS);
-  controller_.tick();
-  notch_.setClosedEvent();
-  controller_.tick();
-  motion_.finishMove();
-  controller_.tick();
-  motion_.finishMove();
-  controller_.tick();
+  shortPress();
+  closeNotch();
+  completeMove();
+  completeMove();
 
-  camera_.setDone();
-  controller_.tick();
+  completeShot();
 
   EXPECT_EQ(controller_.state(), State::SEEK);
   EXPECT_EQ(motion_.seekCalls_, 2);
@@ -498,19 +470,13 @@ TEST_F(ControllerTest, CameraDoneAfterRunFrameStartsTheNextSeek) {
 
 TEST_F(ControllerTest, CameraDoneWithStopPendingEndsTheRun) {
   controller_.begin();
-  button_.setEvent(ButtonEvent::SHORT_PRESS);
-  controller_.tick();
-  notch_.setClosedEvent();
-  controller_.tick();
-  motion_.finishMove();
-  controller_.tick();
-  motion_.finishMove();
-  controller_.tick();
-  button_.setEvent(ButtonEvent::SHORT_PRESS);
-  controller_.tick();
+  shortPress();
+  closeNotch();
+  completeMove();
+  completeMove();
+  shortPress();
 
-  camera_.setDone();
-  controller_.tick();
+  completeShot();
 
   EXPECT_EQ(controller_.state(), State::IDLE);
   EXPECT_EQ(motion_.idleCalls_, 2);
@@ -520,8 +486,7 @@ TEST_F(ControllerTest, CameraDoneWithStopPendingEndsTheRun) {
 
 TEST_F(ControllerTest, SeekTimesOutWhenTheNotchDoesNotClose) {
   controller_.begin();
-  button_.setEvent(ButtonEvent::SHORT_PRESS);
-  controller_.tick();
+  shortPress();
 
   clock_.advance(kNotchTimeoutMs);
   controller_.tick();
@@ -533,9 +498,8 @@ TEST_F(ControllerTest, SeekTimesOutWhenTheNotchDoesNotClose) {
 
 TEST_F(ControllerTest, RunStartEmitsRunStarted) {
   controller_.begin();
-  button_.setEvent(ButtonEvent::SHORT_PRESS);
 
-  controller_.tick();
+  shortPress();
 
   ASSERT_EQ(events_.count(), 1);
   EXPECT_EQ(events_.at(0).type, EventType::RUN_STARTED);
@@ -544,11 +508,9 @@ TEST_F(ControllerTest, RunStartEmitsRunStarted) {
 TEST_F(ControllerTest, NotchEmitsTheMotionPosition) {
   controller_.begin();
   motion_.position_ = 1290;
-  button_.setEvent(ButtonEvent::SHORT_PRESS);
-  controller_.tick();
+  shortPress();
 
-  notch_.setClosedEvent();
-  controller_.tick();
+  closeNotch();
 
   ASSERT_EQ(events_.count(), 2);
   EXPECT_EQ(events_.at(1).type, EventType::NOTCH);
@@ -557,15 +519,10 @@ TEST_F(ControllerTest, NotchEmitsTheMotionPosition) {
 
 TEST_F(ControllerTest, FirstFrameStartsAtIndexOne) {
   controller_.begin();
-  button_.setEvent(ButtonEvent::SHORT_PRESS);
-  controller_.tick();
-  notch_.setClosedEvent();
-  controller_.tick();
-  motion_.finishMove();
-  controller_.tick();
-  motion_.finishMove();
-
-  controller_.tick();
+  shortPress();
+  closeNotch();
+  completeMove();
+  completeMove();
 
   ASSERT_EQ(events_.count(), 3);
   EXPECT_EQ(events_.at(2).type, EventType::FRAME_STARTED);
@@ -574,18 +531,13 @@ TEST_F(ControllerTest, FirstFrameStartsAtIndexOne) {
 
 TEST_F(ControllerTest, FrameDoneReportsTheIndexAndPosition) {
   controller_.begin();
-  button_.setEvent(ButtonEvent::SHORT_PRESS);
-  controller_.tick();
-  notch_.setClosedEvent();
-  controller_.tick();
-  motion_.finishMove();
-  controller_.tick();
-  motion_.finishMove();
-  controller_.tick();
+  shortPress();
+  closeNotch();
+  completeMove();
+  completeMove();
   motion_.position_ = 1358;
 
-  camera_.setDone();
-  controller_.tick();
+  completeShot();
 
   ASSERT_EQ(events_.count(), 4);
   EXPECT_EQ(events_.at(3).type, EventType::FRAME_DONE);
@@ -595,19 +547,13 @@ TEST_F(ControllerTest, FrameDoneReportsTheIndexAndPosition) {
 
 TEST_F(ControllerTest, RunStopReportsTheReasonAndFrames) {
   controller_.begin();
-  button_.setEvent(ButtonEvent::SHORT_PRESS);
-  controller_.tick();
-  notch_.setClosedEvent();
-  controller_.tick();
-  motion_.finishMove();
-  controller_.tick();
-  motion_.finishMove();
-  controller_.tick();
-  button_.setEvent(ButtonEvent::SHORT_PRESS);
-  controller_.tick();
+  shortPress();
+  closeNotch();
+  completeMove();
+  completeMove();
+  shortPress();
 
-  camera_.setDone();
-  controller_.tick();
+  completeShot();
 
   ASSERT_EQ(events_.count(), 5);
   EXPECT_EQ(events_.at(4).type, EventType::RUN_STOPPED);
@@ -617,9 +563,8 @@ TEST_F(ControllerTest, RunStopReportsTheReasonAndFrames) {
 
 TEST_F(ControllerTest, LongPressInIdleEntersSeek) {
   controller_.begin();
-  button_.setEvent(ButtonEvent::LONG_PRESS);
 
-  controller_.tick();
+  longPress();
 
   EXPECT_EQ(controller_.state(), State::SEEK);
 }
