@@ -523,5 +523,33 @@ TEST_P(PostShotRejected, IsRejected) {
 INSTANTIATE_TEST_SUITE_P(AboveTheRange, PostShotRejected,
                          ::testing::Values(5001, 65535));
 
+// ---------------------------------------------------------------------------
+// logLevel
+// ---------------------------------------------------------------------------
+Config withLogLevel(uint8_t value) {
+  Config config = defaultConfig();
+  config.log.level = value;
+  return config;
+}
+
+class LogLevelAccepted : public ::testing::TestWithParam<uint8_t> {};
+
+TEST_P(LogLevelAccepted, IsAccepted) {
+  ASSERT_EQ(validateConfig(withLogLevel(GetParam())), ErrorCode::NONE);
+}
+
+INSTANTIATE_TEST_SUITE_P(EveryLevel, LogLevelAccepted,
+                         ::testing::Values(0, 1, 2, 3));
+
+class LogLevelRejected : public ::testing::TestWithParam<uint8_t> {};
+
+TEST_P(LogLevelRejected, IsRejected) {
+  ASSERT_EQ(validateConfig(withLogLevel(GetParam())),
+            ErrorCode::VALUE_OUT_OF_RANGE);
+}
+
+INSTANTIATE_TEST_SUITE_P(AboveTheRange, LogLevelRejected,
+                         ::testing::Values(4, 255));
+
 }  // namespace
 }  // namespace scanner

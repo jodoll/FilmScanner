@@ -33,6 +33,8 @@ constexpr uint16_t kShutterMinMs = 10;
 constexpr uint16_t kShutterMaxMs = 2000;
 constexpr uint16_t kPostShotMaxMs = 5000;
 
+constexpr uint8_t kHighestLogLevel = static_cast<uint8_t>(LogLevel::DEBUG);
+
 bool isInUnsignedRange(uint32_t value, uint32_t minimum, uint32_t maximum) {
   return value >= minimum && value <= maximum;
 }
@@ -151,6 +153,9 @@ ErrorCode validateConfig(const Config& config) {
     return ErrorCode::VALUE_OUT_OF_RANGE;
   }
   if (!isInUnsignedRange(config.camera.postShotMs, 0, kPostShotMaxMs)) {
+    return ErrorCode::VALUE_OUT_OF_RANGE;
+  }
+  if (config.log.level > kHighestLogLevel) {
     return ErrorCode::VALUE_OUT_OF_RANGE;
   }
   return ErrorCode::NONE;
