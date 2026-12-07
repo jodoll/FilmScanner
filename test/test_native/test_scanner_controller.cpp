@@ -200,6 +200,15 @@ TEST_F(ControllerTest, ShotStopReportsTheReason) {
   EXPECT_EQ(controller_.state(), State::IDLE);
 }
 
+TEST_F(ControllerTest, AbortInIdleHaltsAndIdlesTheMotor) {
+  controller_.begin();
+
+  EXPECT_EQ(controller_.abort(), ErrorCode::NONE);
+  EXPECT_EQ(controller_.state(), State::IDLE);
+  EXPECT_EQ(motion_.haltCalls_, 1);
+  EXPECT_EQ(motion_.idleCalls_, 2);
+}
+
 TEST_F(ControllerTest, ShortPressInIdleEntersSeek) {
   controller_.begin();
   button_.setEvent(ButtonEvent::SHORT_PRESS);

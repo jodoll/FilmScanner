@@ -203,6 +203,15 @@ ErrorCode ScannerController::jog(int32_t amount) {
   return ErrorCode::NONE;
 }
 
+ErrorCode ScannerController::abort() {
+  const Result result = machine_.abort();
+  if (result.previous == result.state) {
+    motion_.halt();
+    motion_.idle();
+  }
+  return result.error;
+}
+
 State ScannerController::state() const { return machine_.state(); }
 
 Mode ScannerController::mode() const { return machine_.mode(); }
