@@ -75,6 +75,10 @@ void ScannerController::updateCounters(uint16_t announcements) {
   if ((announcements & static_cast<uint16_t>(Announcement::RUN_STARTED)) != 0) {
     runFrames_ = 0;
   }
+  if ((announcements & static_cast<uint16_t>(Announcement::FRAME_DONE)) != 0) {
+    ++frames_;
+    ++runFrames_;
+  }
 }
 
 void ScannerController::emitAnnouncements(uint16_t announcements) {
@@ -87,6 +91,10 @@ void ScannerController::emitAnnouncements(uint16_t announcements) {
   if ((announcements & static_cast<uint16_t>(Announcement::FRAME_STARTED)) != 0) {
     events_.emit(
         Event{EventType::FRAME_STARTED, 0, static_cast<int32_t>(runFrames_ + 1), 0});
+  }
+  if ((announcements & static_cast<uint16_t>(Announcement::FRAME_DONE)) != 0) {
+    events_.emit(Event{EventType::FRAME_DONE, 0,
+                       static_cast<int32_t>(runFrames_), motion_.position()});
   }
 }
 

@@ -43,6 +43,7 @@ class ScannerController {
   RunConfig config_;
   StateMachine machine_;
   uint32_t seekDeadlineMs_ = 0;
+  uint32_t frames_ = 0;
   uint32_t runFrames_ = 0;
 };
 

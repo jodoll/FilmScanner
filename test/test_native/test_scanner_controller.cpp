@@ -255,6 +255,27 @@ TEST_F(ControllerTest, FirstFrameStartsAtIndexOne) {
   EXPECT_EQ(events_.at(2).value, 1);
 }
 
+TEST_F(ControllerTest, FrameDoneReportsTheIndexAndPosition) {
+  controller_.begin();
+  button_.setEvent(ButtonEvent::SHORT_PRESS);
+  controller_.tick();
+  notch_.setClosedEvent();
+  controller_.tick();
+  motion_.finishMove();
+  controller_.tick();
+  motion_.finishMove();
+  controller_.tick();
+  motion_.position_ = 1358;
+
+  camera_.setDone();
+  controller_.tick();
+
+  ASSERT_EQ(events_.count(), 4);
+  EXPECT_EQ(events_.at(3).type, EventType::FRAME_DONE);
+  EXPECT_EQ(events_.at(3).value, 1);
+  EXPECT_EQ(events_.at(3).value2, 1358);
+}
+
 TEST_F(ControllerTest, LongPressInIdleEntersSeek) {
   controller_.begin();
   button_.setEvent(ButtonEvent::LONG_PRESS);
