@@ -232,6 +232,30 @@ TEST_F(ControllerTest, StartBeginsAContinuousRun) {
   EXPECT_EQ(controller_.mode(), Mode::RUN);
 }
 
+TEST_F(ControllerTest, StopDuringARunEndsAfterTheCurrentFrame) {
+  controller_.begin();
+  button_.setEvent(ButtonEvent::SHORT_PRESS);
+  controller_.tick();
+
+  EXPECT_EQ(controller_.stop(), ErrorCode::NONE);
+  EXPECT_EQ(controller_.state(), State::SEEK);
+
+  notch_.setClosedEvent();
+  controller_.tick();
+  motion_.finishMove();
+  controller_.tick();
+  motion_.finishMove();
+  controller_.tick();
+  camera_.setDone();
+  controller_.tick();
+
+  EXPECT_EQ(controller_.state(), State::IDLE);
+  const Event& lastEvent = events_.at(events_.count() - 1);
+  EXPECT_EQ(lastEvent.type, EventType::RUN_STOPPED);
+  EXPECT_EQ(lastEvent.code, static_cast<uint8_t>(StopReason::REQUEST));
+  EXPECT_EQ(lastEvent.value, 1);
+}
+
 TEST_F(ControllerTest, ShortPressInIdleEntersSeek) {
   controller_.begin();
   button_.setEvent(ButtonEvent::SHORT_PRESS);

@@ -212,6 +212,15 @@ ErrorCode ScannerController::jog(int32_t amount) {
   return ErrorCode::NONE;
 }
 
+ErrorCode ScannerController::stop() {
+  const Result result = machine_.stop();
+  if (result.error != ErrorCode::NONE) {
+    return result.error;
+  }
+  applyResult(result);
+  return ErrorCode::NONE;
+}
+
 ErrorCode ScannerController::abort() {
   const Result result = machine_.abort();
   if (result.previous == result.state) {

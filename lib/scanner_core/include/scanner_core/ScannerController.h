@@ -28,6 +28,7 @@ class ScannerController {
   ErrorCode scanOneFrame();
   ErrorCode shootCurrentFrame();
   ErrorCode jog(int32_t amount);
+  ErrorCode stop();
   ErrorCode abort();
 
   State state() const;
