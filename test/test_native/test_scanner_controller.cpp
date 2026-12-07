@@ -276,6 +276,27 @@ TEST_F(ControllerTest, DisableReleasesTheMotor) {
   EXPECT_EQ(events_.at(0).code, 0);
 }
 
+TEST_F(ControllerTest, SnapshotReportsTheCurrentStatus) {
+  controller_.begin();
+  motion_.position_ = 1358;
+  motion_.isEnabled_ = true;
+  camera_.setPhase(CameraPhase::SHUTTER);
+  clock_.advance(12345);
+
+  const StatusSnapshot status = controller_.snapshot();
+
+  EXPECT_EQ(status.state, State::IDLE);
+  EXPECT_EQ(status.mode, Mode::NONE);
+  EXPECT_FALSE(status.stopRequested);
+  EXPECT_TRUE(status.motorEnabled);
+  EXPECT_EQ(status.camera, CameraPhase::SHUTTER);
+  EXPECT_EQ(status.pos, 1358);
+  EXPECT_EQ(status.frames, 0u);
+  EXPECT_EQ(status.runFrames, 0u);
+  EXPECT_EQ(status.lastError, ErrorCode::NONE);
+  EXPECT_EQ(status.uptimeMs, 12345u);
+}
+
 TEST_F(ControllerTest, ShortPressInIdleEntersSeek) {
   controller_.begin();
   button_.setEvent(ButtonEvent::SHORT_PRESS);

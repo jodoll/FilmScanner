@@ -250,6 +250,14 @@ ErrorCode ScannerController::disable() {
   return ErrorCode::NONE;
 }
 
+StatusSnapshot ScannerController::snapshot() const {
+  return StatusSnapshot{machine_.state(),    machine_.mode(),
+                        machine_.stopRequested(), motion_.isEnabled(),
+                        camera_.phase(),     motion_.position(),
+                        frames_,             runFrames_,
+                        machine_.lastError(), clock_.nowMs()};
+}
+
 State ScannerController::state() const { return machine_.state(); }
 
 Mode ScannerController::mode() const { return machine_.mode(); }

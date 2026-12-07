@@ -35,6 +35,7 @@ class ScannerController {
 
   State state() const;
   Mode mode() const;
+  StatusSnapshot snapshot() const;
 
  private:
   void handleButtonEvent(ButtonEvent event);
