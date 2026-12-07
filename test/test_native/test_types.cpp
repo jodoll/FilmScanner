@@ -29,5 +29,20 @@ INSTANTIATE_TEST_SUITE_P(
                       StateName{State::JOG, "JOG"},
                       StateName{State::FAULT, "FAULT"}));
 
+using ModeName = std::pair<Mode, const char*>;
+
+class ModeWireNameTest : public ::testing::TestWithParam<ModeName> {};
+
+TEST_P(ModeWireNameTest, RendersTheDocumentedName) {
+  EXPECT_STREQ(toString(GetParam().first), GetParam().second);
+}
+
+INSTANTIATE_TEST_SUITE_P(
+    DocumentedModes, ModeWireNameTest,
+    ::testing::Values(ModeName{Mode::NONE, "NONE"},
+                      ModeName{Mode::RUN, "RUN"},
+                      ModeName{Mode::SINGLE, "SINGLE"},
+                      ModeName{Mode::SHOOT, "SHOOT"}));
+
 }  // namespace
 }  // namespace scanner

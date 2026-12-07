@@ -24,4 +24,18 @@ const char* toString(State state) {
   return "";
 }
 
+const char* toString(Mode mode) {
+  switch (mode) {
+    case Mode::NONE:
+      return "NONE";
+    case Mode::RUN:
+      return "RUN";
+    case Mode::SINGLE:
+      return "SINGLE";
+    case Mode::SHOOT:
+      return "SHOOT";
+  }
+  return "";
+}
+
 }  // namespace scanner
