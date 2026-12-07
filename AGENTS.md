@@ -118,7 +118,8 @@ the docs and the decision records in `docs/adr/`.
     component. See [ADR-0007](docs/adr/0007-config-ownership-and-push.md).
 16. **Pure activity state machine:** `StateMachine` has no project dependencies,
     states are activities (`SEEK`, `STOPPING`, `OFFSET`, `CAMERA`, `JOG`), one
-    method per event, and the result is `{state, error, reason, announcements}`.
+    method per event, and the result reports the state before and after the
+    event, the error, the stop reason and the announcements.
     Entry/exit actions live in `ScannerController`. See
     [ADR-0008](docs/adr/0008-pure-state-machine-and-orchestrator.md).
 17. **Motion seam:** `ScannerController` talks to `IMotionController` in
