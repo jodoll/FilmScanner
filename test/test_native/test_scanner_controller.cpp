@@ -209,6 +209,21 @@ TEST_F(ControllerTest, AbortInIdleHaltsAndIdlesTheMotor) {
   EXPECT_EQ(motion_.idleCalls_, 2);
 }
 
+TEST_F(ControllerTest, AbortDuringARunHaltsAndEndsTheRun) {
+  controller_.begin();
+  button_.setEvent(ButtonEvent::SHORT_PRESS);
+  controller_.tick();
+
+  EXPECT_EQ(controller_.abort(), ErrorCode::NONE);
+  EXPECT_EQ(controller_.state(), State::IDLE);
+  EXPECT_EQ(motion_.haltCalls_, 1);
+  EXPECT_EQ(motion_.idleCalls_, 2);
+  ASSERT_GE(events_.count(), 2);
+  const Event& lastEvent = events_.at(events_.count() - 1);
+  EXPECT_EQ(lastEvent.type, EventType::RUN_STOPPED);
+  EXPECT_EQ(lastEvent.code, static_cast<uint8_t>(StopReason::ABORT));
+}
+
 TEST_F(ControllerTest, ShortPressInIdleEntersSeek) {
   controller_.begin();
   button_.setEvent(ButtonEvent::SHORT_PRESS);

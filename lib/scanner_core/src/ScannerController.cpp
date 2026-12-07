@@ -208,6 +208,8 @@ ErrorCode ScannerController::abort() {
   if (result.previous == result.state) {
     motion_.halt();
     motion_.idle();
+  } else {
+    applyResult(result);
   }
   return result.error;
 }
