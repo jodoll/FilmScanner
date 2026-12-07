@@ -171,8 +171,8 @@ without an encoder.
 - At very low speed the signal is weak and the threshold is unreliable.
 - The notch microswitch is the position reference; a missed notch is caught by
   the 15 s timeout.
-- If readback is wired, a driver fault can still be reported via
-  `driver_error()`.
+- If readback is wired, a driver fault can still be reported from the driver's
+  GSTAT/DRV_STATUS registers (`drv_err()` / `DRV_STATUS()`).
 
 ## 9. Standstill and hold current
 

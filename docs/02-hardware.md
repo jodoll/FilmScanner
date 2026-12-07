@@ -161,7 +161,8 @@ Arduino D5 (TX) ──[1 kΩ]── PDN_UART
 Arduino D4 (RX) ─────────── PDN_UART
 ```
 
-Readback enables `test_connection()`, `driver_error()`, and `global_status()`.
+Readback enables the connection test and the driver's fault/status registers
+(`test_connection()`, `drv_err()` and `DRV_STATUS()` in TMCStepper 0.7.3).
 If readback is unreliable, lower the UART baud (for example 57600 or 19200) or
 fall back to one-wire. The firmware MUST start and run with one-wire.
 
