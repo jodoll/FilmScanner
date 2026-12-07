@@ -307,7 +307,7 @@ seek speed and acceleration, so changing either requires recalibrating
 `offsetSteps`.
 
 If the offset is zero, entering `OFFSET` produces no motion; the controller
-reports `motionCompleted()` immediately so the machine advances to `CAMERA`.
+advances to `CAMERA` on the following iteration, without moving.
 
 ### 6.3 Entry and exit actions
 
@@ -392,8 +392,8 @@ are the notch sensor, button, motion controller, camera, clock, fault source,
 event sink, status sink and `Logger`. The `RunConfig` starts from defaults and
 is replaced through `applyConfig`. It does not know `ConfigManager` or a
 specific driver: fault state comes from `IFaultSource`, and log lines go through
-`Logger`. It also owns `frames`, `runFrames`, the pending jog amount, the seek
-deadline and the previous state.
+`Logger`. It also owns `frames`, `runFrames`, the pending jog amount and the
+seek deadline.
 
 `ScannerController::snapshot()` is a pure query: it returns a `StatusSnapshot`
 with the current state, mode, flags, camera phase, position, counters, last error
@@ -475,8 +475,9 @@ the same method. The `StatusLed` is driven separately by `main` with `state()`.
   `IDLE`.
 - One method per event; see §6.1.
 - Holds `State`, `Mode`, `stopRequested` and `lastError`. It holds no counters.
-- `Result` carries the new state, the error, the stop reason and the
-  announcement bitmask.
+- `Result` reports the state before and after the event, the error, the stop
+  reason and the announcement bitmask. A rejected event or a pending stop latch
+  reports the same state before and after.
 - `lastError` is cleared by an accepted `startContinuousRun()`,
   `scanOneFrame()`, `shootCurrentFrame()`, and by `stop()`/`abort()` from
   `FAULT`.
@@ -515,7 +516,7 @@ See [ADR-0009](adr/0009-motion-controller-interface.md).
 ### 7.6 `ScannerController`
 
 - Owns a `StateMachine` by value, `RunConfig` by value, `frames`, `runFrames`,
-  the pending jog amount, the seek deadline and the previous state.
+  the pending jog amount and the seek deadline.
 - Depends on the notch sensor, button, motion controller, camera, clock, fault
   source, event sink, status sink and `Logger`; `RunConfig` starts from defaults.
   Fault state comes from `IFaultSource`, not from a specific driver.
@@ -535,8 +536,9 @@ See [ADR-0009](adr/0009-motion-controller-interface.md).
   2. applies the `Result`: runs exit actions, entry actions, updates counters
      from the announcements, emits protocol events;
   3. runs the periodic `STATUS`.
-- Entry and exit actions are the tables in §6.3. The controller compares
-  `previousState` with `result.state`.
+- Entry and exit actions are the tables in §6.3. The controller acts only on a
+  real state change; a rejected event or a pending stop latch leaves the state
+  unchanged and runs no action.
 - Announcements are mapped to protocol `Event`s here; the machine never knows
   `EventType`. `NOTCH` uses `motion.position()`.
 - Counters: `RUN_STARTED` resets `runFrames`; `FRAME_DONE` increments `frames`

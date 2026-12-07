@@ -63,9 +63,12 @@ Commands keep the protocol's verbs; notifications describe what happened.
 
 ### Result
 
-Every method returns a `Result` carrying four facts: the new `state`, an
-`error` (`NONE` when the call was accepted), a `reason` (`NONE` unless this
-transition stopped something), and an `announcements` bitmask.
+An event returns a result carrying five facts: the state before it, the state
+after it, an error code (`NONE` when the event was accepted), a stop reason
+(`NONE` unless the transition stopped something), and an announcement bitmask.
+A rejected event or a pending stop latch reports the same state before and
+after, so the orchestrator can tell a no-op from a real state change without
+keeping its own previous-state field.
 
 `announcements` is a bitmask of facts such as `RUN_STARTED`, `FRAME_DONE`,
 `RUN_STOPPED`, `STEP_FAILED`, `FAULT_RAISED`. `FRAME_DONE` can co-occur with
