@@ -25,6 +25,8 @@ constexpr uint16_t kButtonDebounceMinMs = 5;
 constexpr uint16_t kButtonDebounceMaxMs = 100;
 constexpr uint16_t kLongPressMinMs = 500;
 constexpr uint16_t kLongPressMaxMs = 10000;
+constexpr uint16_t kNotchTimeoutMinMs = 1000;
+constexpr uint16_t kNotchTimeoutMaxMs = 60000;
 
 bool isInUnsignedRange(uint32_t value, uint32_t minimum, uint32_t maximum) {
   return value >= minimum && value <= maximum;
@@ -127,6 +129,10 @@ ErrorCode validateConfig(const Config& config) {
     return ErrorCode::VALUE_OUT_OF_RANGE;
   }
   if (config.button.longPressMs <= config.button.debounceMs) {
+    return ErrorCode::VALUE_OUT_OF_RANGE;
+  }
+  if (!isInUnsignedRange(config.run.notchTimeoutMs, kNotchTimeoutMinMs,
+                         kNotchTimeoutMaxMs)) {
     return ErrorCode::VALUE_OUT_OF_RANGE;
   }
   return ErrorCode::NONE;

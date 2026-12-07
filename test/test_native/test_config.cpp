@@ -383,5 +383,33 @@ INSTANTIATE_TEST_SUITE_P(EqualOrShorter, LongPressNotLongerThanDebounce,
                          ::testing::Values(ButtonTiming{600, 500},
                                            ButtonTiming{600, 600}));
 
+// ---------------------------------------------------------------------------
+// notchTimeoutMs
+// ---------------------------------------------------------------------------
+Config withNotchTimeoutMs(uint16_t value) {
+  Config config = defaultConfig();
+  config.run.notchTimeoutMs = value;
+  return config;
+}
+
+class NotchTimeoutAccepted : public ::testing::TestWithParam<uint16_t> {};
+
+TEST_P(NotchTimeoutAccepted, IsAccepted) {
+  ASSERT_EQ(validateConfig(withNotchTimeoutMs(GetParam())), ErrorCode::NONE);
+}
+
+INSTANTIATE_TEST_SUITE_P(BoundariesAndDefault, NotchTimeoutAccepted,
+                         ::testing::Values(1000, 15000, 60000));
+
+class NotchTimeoutRejected : public ::testing::TestWithParam<uint16_t> {};
+
+TEST_P(NotchTimeoutRejected, IsRejected) {
+  ASSERT_EQ(validateConfig(withNotchTimeoutMs(GetParam())),
+            ErrorCode::VALUE_OUT_OF_RANGE);
+}
+
+INSTANTIATE_TEST_SUITE_P(OutsideTheRange, NotchTimeoutRejected,
+                         ::testing::Values(999, 60001, 65535));
+
 }  // namespace
 }  // namespace scanner
