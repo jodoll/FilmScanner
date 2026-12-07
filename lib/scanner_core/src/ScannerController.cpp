@@ -26,6 +26,9 @@ void ScannerController::tick() {
   if (isMotionActivity(machine_.state()) && !motion_.isMoving()) {
     applyResult(machine_.motionCompleted());
   }
+  if (camera_.consumeDone()) {
+    applyResult(machine_.pictureTaken());
+  }
 }
 
 void ScannerController::handleButtonEvent(ButtonEvent event) {
@@ -45,13 +48,17 @@ void ScannerController::applyResult(const Result& result) {
   if (result.previous == result.state) {
     return;
   }
-  runExitActions(result.previous, result.state);
+  runExitActions(result.previous, result.state, result.reason);
   runEntryActions(result.state);
 }
 
-void ScannerController::runExitActions(State previous, State next) {
+void ScannerController::runExitActions(State previous, State next,
+                                       StopReason reason) {
   if (previous == State::SEEK && next == State::STOPPING) {
     motion_.stop();
+  }
+  if (reason != StopReason::NONE && previous == State::CAMERA) {
+    camera_.abort();
   }
 }
 

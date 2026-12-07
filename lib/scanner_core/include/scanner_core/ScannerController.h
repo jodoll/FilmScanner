@@ -25,7 +25,7 @@ class ScannerController {
  private:
   void handleButtonEvent(ButtonEvent event);
   void applyResult(const Result& result);
-  void runExitActions(State previous, State next);
+  void runExitActions(State previous, State next, StopReason reason);
   void runEntryActions(State state);
 
   IMotionController& motion_;

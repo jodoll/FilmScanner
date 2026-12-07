@@ -151,6 +151,47 @@ TEST_F(ControllerTest, NotchInCameraDoesNotRestartTheShot) {
   EXPECT_EQ(camera_.startCalls_, 1);
 }
 
+TEST_F(ControllerTest, CameraDoneAfterRunFrameStartsTheNextSeek) {
+  controller_.begin();
+  button_.setEvent(ButtonEvent::SHORT_PRESS);
+  controller_.tick();
+  notch_.setClosedEvent();
+  controller_.tick();
+  motion_.finishMove();
+  controller_.tick();
+  motion_.finishMove();
+  controller_.tick();
+
+  camera_.setDone();
+  controller_.tick();
+
+  EXPECT_EQ(controller_.state(), State::SEEK);
+  EXPECT_EQ(motion_.seekCalls_, 2);
+  EXPECT_EQ(camera_.abortCalls_, 0);
+}
+
+TEST_F(ControllerTest, CameraDoneWithStopPendingEndsTheRun) {
+  controller_.begin();
+  button_.setEvent(ButtonEvent::SHORT_PRESS);
+  controller_.tick();
+  notch_.setClosedEvent();
+  controller_.tick();
+  motion_.finishMove();
+  controller_.tick();
+  motion_.finishMove();
+  controller_.tick();
+  button_.setEvent(ButtonEvent::SHORT_PRESS);
+  controller_.tick();
+
+  camera_.setDone();
+  controller_.tick();
+
+  EXPECT_EQ(controller_.state(), State::IDLE);
+  EXPECT_EQ(motion_.idleCalls_, 2);
+  EXPECT_EQ(camera_.abortCalls_, 1);
+  EXPECT_EQ(motion_.seekCalls_, 1);
+}
+
 TEST_F(ControllerTest, LongPressInIdleEntersSeek) {
   controller_.begin();
   button_.setEvent(ButtonEvent::LONG_PRESS);
