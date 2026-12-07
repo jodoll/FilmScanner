@@ -31,6 +31,7 @@ class ScannerController {
   ErrorCode stop();
   ErrorCode abort();
   ErrorCode enable();
+  ErrorCode disable();
 
   State state() const;
   Mode mode() const;

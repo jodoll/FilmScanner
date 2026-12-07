@@ -266,6 +266,16 @@ TEST_F(ControllerTest, EnableKeepsTheMotorEnergized) {
   EXPECT_EQ(events_.at(0).code, 1);
 }
 
+TEST_F(ControllerTest, DisableReleasesTheMotor) {
+  controller_.begin();
+
+  EXPECT_EQ(controller_.disable(), ErrorCode::NONE);
+  EXPECT_EQ(motion_.disableCalls_, 1);
+  ASSERT_EQ(events_.count(), 1);
+  EXPECT_EQ(events_.at(0).type, EventType::MOTOR_STATE);
+  EXPECT_EQ(events_.at(0).code, 0);
+}
+
 TEST_F(ControllerTest, ShortPressInIdleEntersSeek) {
   controller_.begin();
   button_.setEvent(ButtonEvent::SHORT_PRESS);
