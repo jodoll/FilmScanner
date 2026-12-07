@@ -71,6 +71,9 @@ void ScannerController::applyResult(const Result& result) {
 }
 
 void ScannerController::emitAnnouncements(uint16_t announcements) {
+  if ((announcements & static_cast<uint16_t>(Announcement::NOTCH)) != 0) {
+    events_.emit(Event{EventType::NOTCH, 0, motion_.position(), 0});
+  }
   if ((announcements & static_cast<uint16_t>(Announcement::RUN_STARTED)) != 0) {
     events_.emit(Event{EventType::RUN_STARTED, 0, 0, 0});
   }
