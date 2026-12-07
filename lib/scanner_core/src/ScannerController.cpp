@@ -14,6 +14,10 @@ bool hasReached(uint32_t now, uint32_t deadline) {
   return static_cast<int32_t>(now - deadline) >= 0;
 }
 
+bool hasAnnouncement(uint16_t announcements, Announcement fact) {
+  return (announcements & static_cast<uint16_t>(fact)) != 0;
+}
+
 }  // namespace
 
 ScannerController::ScannerController(IMotionController& motion,
@@ -72,27 +76,27 @@ void ScannerController::applyResult(const Result& result) {
 }
 
 void ScannerController::updateCounters(uint16_t announcements) {
-  if ((announcements & static_cast<uint16_t>(Announcement::RUN_STARTED)) != 0) {
+  if (hasAnnouncement(announcements, Announcement::RUN_STARTED)) {
     runFrames_ = 0;
   }
-  if ((announcements & static_cast<uint16_t>(Announcement::FRAME_DONE)) != 0) {
+  if (hasAnnouncement(announcements, Announcement::FRAME_DONE)) {
     ++frames_;
     ++runFrames_;
   }
 }
 
 void ScannerController::emitAnnouncements(uint16_t announcements) {
-  if ((announcements & static_cast<uint16_t>(Announcement::NOTCH)) != 0) {
+  if (hasAnnouncement(announcements, Announcement::NOTCH)) {
     events_.emit(Event{EventType::NOTCH, 0, motion_.position(), 0});
   }
-  if ((announcements & static_cast<uint16_t>(Announcement::RUN_STARTED)) != 0) {
+  if (hasAnnouncement(announcements, Announcement::RUN_STARTED)) {
     events_.emit(Event{EventType::RUN_STARTED, 0, 0, 0});
   }
-  if ((announcements & static_cast<uint16_t>(Announcement::FRAME_STARTED)) != 0) {
-    events_.emit(
-        Event{EventType::FRAME_STARTED, 0, static_cast<int32_t>(runFrames_ + 1), 0});
+  if (hasAnnouncement(announcements, Announcement::FRAME_STARTED)) {
+    events_.emit(Event{EventType::FRAME_STARTED, 0,
+                       static_cast<int32_t>(runFrames_ + 1), 0});
   }
-  if ((announcements & static_cast<uint16_t>(Announcement::FRAME_DONE)) != 0) {
+  if (hasAnnouncement(announcements, Announcement::FRAME_DONE)) {
     events_.emit(Event{EventType::FRAME_DONE, 0,
                        static_cast<int32_t>(runFrames_), motion_.position()});
   }
