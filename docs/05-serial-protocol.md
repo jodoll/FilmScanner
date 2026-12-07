@@ -363,6 +363,9 @@ Events are asynchronous and may appear at any time after the command response.
 | `EVT CONFIG_RESET` | — | Defaults restored and saved |
 | `EVT MOTOR_STATE` | `enabled=<0\|1>` | Driver enable changed |
 
+`none` is the internal no-reason value. It is rendered for completeness but
+never appears in a well-formed event.
+
 Frame indices start at 1 and reset at the start of each run. `STEP`/`SHOOT` use
 index 1. `frames=<runFrames>` in `RUN_STOPPED` is the number of frames completed
 in that run (`runFrames` in `STATUS`), not the lifetime total.
