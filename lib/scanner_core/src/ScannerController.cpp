@@ -109,8 +109,7 @@ void ScannerController::applyAnnouncements(const Result& result) {
     events_.emit(Event{EventType::STEP_DONE, 0, motion_.position(), 0});
   }
   if (hasAnnouncement(announcements, Announcement::STEP_STOPPED)) {
-    events_.emit(Event{EventType::STEP_STOPPED,
-                       static_cast<uint8_t>(result.reason), 0, 0});
+    emitStopReason(EventType::STEP_STOPPED, result.reason);
   }
   if (hasAnnouncement(announcements, Announcement::STEP_FAILED)) {
     events_.emit(Event{EventType::STEP_FAILED,
@@ -121,21 +120,23 @@ void ScannerController::applyAnnouncements(const Result& result) {
                        motion_.position()});
   }
   if (hasAnnouncement(announcements, Announcement::JOG_STOPPED)) {
-    events_.emit(Event{EventType::JOG_STOPPED,
-                       static_cast<uint8_t>(result.reason), 0, 0});
+    emitStopReason(EventType::JOG_STOPPED, result.reason);
   }
   if (hasAnnouncement(announcements, Announcement::SHOT_DONE)) {
     events_.emit(Event{EventType::SHOT_DONE, 0, 0, 0});
   }
   if (hasAnnouncement(announcements, Announcement::SHOT_STOPPED)) {
-    events_.emit(Event{EventType::SHOT_STOPPED,
-                       static_cast<uint8_t>(result.reason), 0, 0});
+    emitStopReason(EventType::SHOT_STOPPED, result.reason);
   }
   if (hasAnnouncement(announcements, Announcement::RUN_STOPPED)) {
     events_.emit(Event{EventType::RUN_STOPPED,
                        static_cast<uint8_t>(result.reason),
                        static_cast<int32_t>(runFrames_), 0});
   }
+}
+
+void ScannerController::emitStopReason(EventType type, StopReason reason) {
+  events_.emit(Event{type, static_cast<uint8_t>(reason), 0, 0});
 }
 
 void ScannerController::runExitActions(State previous, State next,

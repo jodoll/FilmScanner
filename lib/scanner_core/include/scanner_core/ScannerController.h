@@ -46,6 +46,7 @@ class ScannerController {
   void runExitActions(State previous, State next, StopReason reason);
   void runEntryActions(State state);
   void applyAnnouncements(const Result& result);
+  void emitStopReason(EventType type, StopReason reason);
 
   IMotionController& motion_;
   INotchSensor& notch_;
