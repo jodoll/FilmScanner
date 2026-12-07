@@ -11,7 +11,7 @@ TEST(ConfigDefaults, MatchTheDocumentedFactoryValues) {
   EXPECT_EQ(config.driver.microsteps, 16);
   EXPECT_EQ(config.driver.runCurrentMa, 900);
   EXPECT_EQ(config.driver.holdCurrentPercent, 50);
-  EXPECT_EQ(config.driver.stealthChop, 1);
+  EXPECT_TRUE(config.driver.stealthChop);
 
   EXPECT_EQ(config.motion.seekSpeed, 400);
   EXPECT_EQ(config.motion.acceleration, 2000);

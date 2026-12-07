@@ -34,7 +34,7 @@ Config defaultConfig() {
   config.driver.microsteps = 16;
   config.driver.runCurrentMa = 900;
   config.driver.holdCurrentPercent = 50;
-  config.driver.stealthChop = 1;
+  config.driver.stealthChop = true;
 
   config.motion.seekSpeed = 400;
   config.motion.acceleration = 2000;
