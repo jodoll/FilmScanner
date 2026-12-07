@@ -345,5 +345,43 @@ TEST_P(LongPressRejected, IsRejected) {
 INSTANTIATE_TEST_SUITE_P(OutsideTheRange, LongPressRejected,
                          ::testing::Values(499, 10001, 65535));
 
+// ---------------------------------------------------------------------------
+// longPressMs against buttonDebounceMs
+// ---------------------------------------------------------------------------
+struct ButtonTiming {
+  uint16_t debounceMs;
+  uint16_t longPressMs;
+};
+
+Config withButtonTiming(ButtonTiming timing) {
+  Config config = defaultConfig();
+  config.button.debounceMs = timing.debounceMs;
+  config.button.longPressMs = timing.longPressMs;
+  return config;
+}
+
+class LongPressLongerThanDebounce
+    : public ::testing::TestWithParam<ButtonTiming> {};
+
+TEST_P(LongPressLongerThanDebounce, IsAccepted) {
+  ASSERT_EQ(validateConfig(withButtonTiming(GetParam())), ErrorCode::NONE);
+}
+
+INSTANTIATE_TEST_SUITE_P(EveryCombination, LongPressLongerThanDebounce,
+                         ::testing::Values(ButtonTiming{5, 500},
+                                           ButtonTiming{100, 500}));
+
+class LongPressNotLongerThanDebounce
+    : public ::testing::TestWithParam<ButtonTiming> {};
+
+TEST_P(LongPressNotLongerThanDebounce, IsRejected) {
+  ASSERT_EQ(validateConfig(withButtonTiming(GetParam())),
+            ErrorCode::VALUE_OUT_OF_RANGE);
+}
+
+INSTANTIATE_TEST_SUITE_P(EqualOrShorter, LongPressNotLongerThanDebounce,
+                         ::testing::Values(ButtonTiming{600, 500},
+                                           ButtonTiming{600, 600}));
+
 }  // namespace
 }  // namespace scanner

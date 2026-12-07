@@ -126,6 +126,9 @@ ErrorCode validateConfig(const Config& config) {
                          kLongPressMaxMs)) {
     return ErrorCode::VALUE_OUT_OF_RANGE;
   }
+  if (config.button.longPressMs <= config.button.debounceMs) {
+    return ErrorCode::VALUE_OUT_OF_RANGE;
+  }
   return ErrorCode::NONE;
 }
 
