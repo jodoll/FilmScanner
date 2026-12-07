@@ -138,6 +138,20 @@ TEST_F(ControllerTest, JogRejectsZeroSteps) {
   EXPECT_EQ(motion_.jogCalls_, 0);
 }
 
+TEST_F(ControllerTest, JogDoneReportsTheStepsAndPosition) {
+  controller_.begin();
+  ASSERT_EQ(controller_.jog(100), ErrorCode::NONE);
+  motion_.position_ = 100;
+
+  motion_.finishMove();
+  controller_.tick();
+
+  ASSERT_EQ(events_.count(), 1);
+  EXPECT_EQ(events_.at(0).type, EventType::JOG_DONE);
+  EXPECT_EQ(events_.at(0).value, 100);
+  EXPECT_EQ(events_.at(0).value2, 100);
+}
+
 TEST_F(ControllerTest, ShortPressInIdleEntersSeek) {
   controller_.begin();
   button_.setEvent(ButtonEvent::SHORT_PRESS);

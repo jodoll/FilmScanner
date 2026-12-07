@@ -112,6 +112,10 @@ void ScannerController::emitAnnouncements(const Result& result) {
     events_.emit(Event{EventType::STEP_FAILED,
                        static_cast<uint8_t>(machine_.lastError()), 0, 0});
   }
+  if (hasAnnouncement(announcements, Announcement::JOG_DONE)) {
+    events_.emit(Event{EventType::JOG_DONE, 0, pendingJogAmount_,
+                       motion_.position()});
+  }
   if (hasAnnouncement(announcements, Announcement::RUN_STOPPED)) {
     events_.emit(Event{EventType::RUN_STOPPED,
                        static_cast<uint8_t>(result.reason),
