@@ -32,7 +32,7 @@ class ScannerController {
   void runExitActions(State previous, State next, StopReason reason);
   void runEntryActions(State state);
   void updateCounters(uint16_t announcements);
-  void emitAnnouncements(uint16_t announcements);
+  void emitAnnouncements(const Result& result);
 
   IMotionController& motion_;
   INotchSensor& notch_;

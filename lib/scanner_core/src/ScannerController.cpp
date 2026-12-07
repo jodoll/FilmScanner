@@ -72,7 +72,7 @@ void ScannerController::applyResult(const Result& result) {
   runExitActions(result.previous, result.state, result.reason);
   runEntryActions(result.state);
   updateCounters(result.announcements);
-  emitAnnouncements(result.announcements);
+  emitAnnouncements(result);
 }
 
 void ScannerController::updateCounters(uint16_t announcements) {
@@ -85,7 +85,8 @@ void ScannerController::updateCounters(uint16_t announcements) {
   }
 }
 
-void ScannerController::emitAnnouncements(uint16_t announcements) {
+void ScannerController::emitAnnouncements(const Result& result) {
+  const uint16_t announcements = result.announcements;
   if (hasAnnouncement(announcements, Announcement::NOTCH)) {
     events_.emit(Event{EventType::NOTCH, 0, motion_.position(), 0});
   }
@@ -99,6 +100,11 @@ void ScannerController::emitAnnouncements(uint16_t announcements) {
   if (hasAnnouncement(announcements, Announcement::FRAME_DONE)) {
     events_.emit(Event{EventType::FRAME_DONE, 0,
                        static_cast<int32_t>(runFrames_), motion_.position()});
+  }
+  if (hasAnnouncement(announcements, Announcement::RUN_STOPPED)) {
+    events_.emit(Event{EventType::RUN_STOPPED,
+                       static_cast<uint8_t>(result.reason),
+                       static_cast<int32_t>(runFrames_), 0});
   }
 }
 
