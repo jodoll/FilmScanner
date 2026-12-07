@@ -8,6 +8,9 @@ constexpr uint16_t kRunCurrentMinMa = 100;
 constexpr uint16_t kRunCurrentMaxMa = 2000;
 constexpr uint8_t kHoldCurrentMaxPercent = 100;
 
+constexpr uint16_t kSeekSpeedMinStepsPerSecond = 50;
+constexpr uint16_t kSeekSpeedMaxStepsPerSecond = 2000;
+
 bool isInUnsignedRange(uint32_t value, uint32_t minimum, uint32_t maximum) {
   return value >= minimum && value <= maximum;
 }
@@ -66,6 +69,10 @@ ErrorCode validateConfig(const Config& config) {
     return ErrorCode::VALUE_OUT_OF_RANGE;
   }
   if (config.driver.holdCurrentPercent > kHoldCurrentMaxPercent) {
+    return ErrorCode::VALUE_OUT_OF_RANGE;
+  }
+  if (!isInUnsignedRange(config.motion.seekSpeed, kSeekSpeedMinStepsPerSecond,
+                         kSeekSpeedMaxStepsPerSecond)) {
     return ErrorCode::VALUE_OUT_OF_RANGE;
   }
   return ErrorCode::NONE;
