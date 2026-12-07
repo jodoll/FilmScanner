@@ -2,6 +2,7 @@
 
 #include "fakes/FakeButton.h"
 #include "fakes/FakeCamera.h"
+#include "fakes/FakeClock.h"
 #include "fakes/FakeMotionController.h"
 #include "fakes/FakeNotchSensor.h"
 #include "scanner_core/ScannerController.h"
@@ -9,13 +10,19 @@
 namespace scanner {
 namespace {
 
+constexpr uint16_t kNotchTimeoutMs = 15000;
+constexpr uint16_t kStatusPeriodDisabled = 0;
+
 class ControllerTest : public ::testing::Test {
  protected:
   FakeMotionController motion_;
   FakeNotchSensor notch_;
   FakeButton button_;
   FakeCamera camera_;
-  ScannerController controller_{motion_, notch_, button_, camera_};
+  FakeClock clock_;
+  ScannerController controller_{
+      motion_, notch_, button_, camera_, clock_,
+      RunConfig{kNotchTimeoutMs, kStatusPeriodDisabled}};
 };
 
 TEST_F(ControllerTest, StartsInBootUntilBeginCompletes) {
@@ -190,6 +197,19 @@ TEST_F(ControllerTest, CameraDoneWithStopPendingEndsTheRun) {
   EXPECT_EQ(motion_.idleCalls_, 2);
   EXPECT_EQ(camera_.abortCalls_, 1);
   EXPECT_EQ(motion_.seekCalls_, 1);
+}
+
+TEST_F(ControllerTest, SeekTimesOutWhenTheNotchDoesNotClose) {
+  controller_.begin();
+  button_.setEvent(ButtonEvent::SHORT_PRESS);
+  controller_.tick();
+
+  clock_.advance(kNotchTimeoutMs);
+  controller_.tick();
+
+  EXPECT_EQ(controller_.state(), State::IDLE);
+  EXPECT_EQ(motion_.haltCalls_, 1);
+  EXPECT_EQ(motion_.idleCalls_, 2);
 }
 
 TEST_F(ControllerTest, LongPressInIdleEntersSeek) {

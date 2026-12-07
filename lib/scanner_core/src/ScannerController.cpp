@@ -9,12 +9,23 @@ bool isMotionActivity(State state) {
          state == State::OFFSET || state == State::JOG;
 }
 
+// docs/03-architecture.md §8: deadline comparisons must survive the wrap.
+bool hasReached(uint32_t now, uint32_t deadline) {
+  return static_cast<int32_t>(now - deadline) >= 0;
+}
+
 }  // namespace
 
 ScannerController::ScannerController(IMotionController& motion,
                                      INotchSensor& notch, IButton& button,
-                                     ICamera& camera)
-    : motion_(motion), notch_(notch), button_(button), camera_(camera) {}
+                                     ICamera& camera, IClock& clock,
+                                     const RunConfig& config)
+    : motion_(motion),
+      notch_(notch),
+      button_(button),
+      camera_(camera),
+      clock_(clock),
+      config_(config) {}
 
 void ScannerController::begin() { applyResult(machine_.bootCompleted()); }
 
@@ -28,6 +39,10 @@ void ScannerController::tick() {
   }
   if (camera_.consumeDone()) {
     applyResult(machine_.pictureTaken());
+  }
+  if (machine_.state() == State::SEEK &&
+      hasReached(clock_.nowMs(), seekDeadlineMs_)) {
+    applyResult(machine_.notchTimedOut());
   }
 }
 
@@ -56,6 +71,8 @@ void ScannerController::runExitActions(State previous, State next,
                                        StopReason reason) {
   if (previous == State::SEEK && next == State::STOPPING) {
     motion_.stop();
+  } else if (reason != StopReason::NONE && isMotionActivity(previous)) {
+    motion_.halt();
   }
   if (reason != StopReason::NONE && previous == State::CAMERA) {
     camera_.abort();
@@ -65,6 +82,7 @@ void ScannerController::runExitActions(State previous, State next,
 void ScannerController::runEntryActions(State state) {
   switch (state) {
     case State::SEEK:
+      seekDeadlineMs_ = clock_.nowMs() + config_.notchTimeoutMs;
       motion_.startSeek();
       break;
     case State::OFFSET:

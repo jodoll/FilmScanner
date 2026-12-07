@@ -4,8 +4,10 @@
 
 #include "scanner_core/IButton.h"
 #include "scanner_core/ICamera.h"
+#include "scanner_core/IClock.h"
 #include "scanner_core/IMotionController.h"
 #include "scanner_core/INotchSensor.h"
+#include "scanner_core/RunConfig.h"
 #include "scanner_core/StateMachine.h"
 
 namespace scanner {
@@ -15,7 +17,8 @@ namespace scanner {
 class ScannerController {
  public:
   ScannerController(IMotionController& motion, INotchSensor& notch,
-                    IButton& button, ICamera& camera);
+                    IButton& button, ICamera& camera, IClock& clock,
+                    const RunConfig& config);
 
   void begin();
   void tick();
@@ -32,7 +35,10 @@ class ScannerController {
   INotchSensor& notch_;
   IButton& button_;
   ICamera& camera_;
+  IClock& clock_;
+  RunConfig config_;
   StateMachine machine_;
+  uint32_t seekDeadlineMs_ = 0;
 };
 
 }  // namespace scanner
