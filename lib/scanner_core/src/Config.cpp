@@ -27,6 +27,7 @@ constexpr uint16_t kLongPressMinMs = 500;
 constexpr uint16_t kLongPressMaxMs = 10000;
 constexpr uint16_t kNotchTimeoutMinMs = 1000;
 constexpr uint16_t kNotchTimeoutMaxMs = 60000;
+constexpr uint16_t kStatusPeriodMaxMs = 60000;
 constexpr uint16_t kSettleMaxMs = 5000;
 constexpr uint16_t kFocusMaxMs = 5000;
 constexpr uint16_t kShutterMinMs = 10;
@@ -140,6 +141,9 @@ ErrorCode validateConfig(const Config& config) {
   }
   if (!isInUnsignedRange(config.run.notchTimeoutMs, kNotchTimeoutMinMs,
                          kNotchTimeoutMaxMs)) {
+    return ErrorCode::VALUE_OUT_OF_RANGE;
+  }
+  if (!isInUnsignedRange(config.run.statusPeriodMs, 0, kStatusPeriodMaxMs)) {
     return ErrorCode::VALUE_OUT_OF_RANGE;
   }
   if (!isInUnsignedRange(config.camera.settleMs, 0, kSettleMaxMs)) {

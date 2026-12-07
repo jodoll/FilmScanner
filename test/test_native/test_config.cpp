@@ -551,5 +551,33 @@ TEST_P(LogLevelRejected, IsRejected) {
 INSTANTIATE_TEST_SUITE_P(AboveTheRange, LogLevelRejected,
                          ::testing::Values(4, 255));
 
+// ---------------------------------------------------------------------------
+// statusPeriodMs
+// ---------------------------------------------------------------------------
+Config withStatusPeriodMs(uint16_t value) {
+  Config config = defaultConfig();
+  config.run.statusPeriodMs = value;
+  return config;
+}
+
+class StatusPeriodAccepted : public ::testing::TestWithParam<uint16_t> {};
+
+TEST_P(StatusPeriodAccepted, IsAccepted) {
+  ASSERT_EQ(validateConfig(withStatusPeriodMs(GetParam())), ErrorCode::NONE);
+}
+
+INSTANTIATE_TEST_SUITE_P(BoundariesAndDefault, StatusPeriodAccepted,
+                         ::testing::Values(0, 1000, 60000));
+
+class StatusPeriodRejected : public ::testing::TestWithParam<uint16_t> {};
+
+TEST_P(StatusPeriodRejected, IsRejected) {
+  ASSERT_EQ(validateConfig(withStatusPeriodMs(GetParam())),
+            ErrorCode::VALUE_OUT_OF_RANGE);
+}
+
+INSTANTIATE_TEST_SUITE_P(AboveTheRange, StatusPeriodRejected,
+                         ::testing::Values(60001, 65535));
+
 }  // namespace
 }  // namespace scanner
