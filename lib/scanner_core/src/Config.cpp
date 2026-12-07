@@ -27,6 +27,7 @@ constexpr uint16_t kLongPressMinMs = 500;
 constexpr uint16_t kLongPressMaxMs = 10000;
 constexpr uint16_t kNotchTimeoutMinMs = 1000;
 constexpr uint16_t kNotchTimeoutMaxMs = 60000;
+constexpr uint16_t kSettleMaxMs = 5000;
 
 bool isInUnsignedRange(uint32_t value, uint32_t minimum, uint32_t maximum) {
   return value >= minimum && value <= maximum;
@@ -133,6 +134,9 @@ ErrorCode validateConfig(const Config& config) {
   }
   if (!isInUnsignedRange(config.run.notchTimeoutMs, kNotchTimeoutMinMs,
                          kNotchTimeoutMaxMs)) {
+    return ErrorCode::VALUE_OUT_OF_RANGE;
+  }
+  if (!isInUnsignedRange(config.camera.settleMs, 0, kSettleMaxMs)) {
     return ErrorCode::VALUE_OUT_OF_RANGE;
   }
   return ErrorCode::NONE;

@@ -411,5 +411,33 @@ TEST_P(NotchTimeoutRejected, IsRejected) {
 INSTANTIATE_TEST_SUITE_P(OutsideTheRange, NotchTimeoutRejected,
                          ::testing::Values(999, 60001, 65535));
 
+// ---------------------------------------------------------------------------
+// settleMs
+// ---------------------------------------------------------------------------
+Config withSettleMs(uint16_t value) {
+  Config config = defaultConfig();
+  config.camera.settleMs = value;
+  return config;
+}
+
+class SettleAccepted : public ::testing::TestWithParam<uint16_t> {};
+
+TEST_P(SettleAccepted, IsAccepted) {
+  ASSERT_EQ(validateConfig(withSettleMs(GetParam())), ErrorCode::NONE);
+}
+
+INSTANTIATE_TEST_SUITE_P(BoundariesAndDefault, SettleAccepted,
+                         ::testing::Values(0, 200, 5000));
+
+class SettleRejected : public ::testing::TestWithParam<uint16_t> {};
+
+TEST_P(SettleRejected, IsRejected) {
+  ASSERT_EQ(validateConfig(withSettleMs(GetParam())),
+            ErrorCode::VALUE_OUT_OF_RANGE);
+}
+
+INSTANTIATE_TEST_SUITE_P(AboveTheRange, SettleRejected,
+                         ::testing::Values(5001, 65535));
+
 }  // namespace
 }  // namespace scanner
