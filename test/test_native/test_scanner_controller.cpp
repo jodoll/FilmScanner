@@ -108,6 +108,19 @@ TEST_F(ControllerTest, SingleFrameTimeoutReportsTheError) {
   EXPECT_EQ(controller_.state(), State::IDLE);
 }
 
+TEST_F(ControllerTest, SingleFrameStopReportsTheReason) {
+  controller_.begin();
+  ASSERT_EQ(controller_.scanOneFrame(), ErrorCode::NONE);
+
+  button_.setEvent(ButtonEvent::SHORT_PRESS);
+  controller_.tick();
+
+  ASSERT_EQ(events_.count(), 1);
+  EXPECT_EQ(events_.at(0).type, EventType::STEP_STOPPED);
+  EXPECT_EQ(events_.at(0).code, static_cast<uint8_t>(StopReason::REQUEST));
+  EXPECT_EQ(controller_.state(), State::IDLE);
+}
+
 TEST_F(ControllerTest, ShortPressInIdleEntersSeek) {
   controller_.begin();
   button_.setEvent(ButtonEvent::SHORT_PRESS);
