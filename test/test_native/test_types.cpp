@@ -64,5 +64,30 @@ INSTANTIATE_TEST_SUITE_P(
                                      "motion_timeout"},
                       StopReasonName{StopReason::ERROR, "error"}));
 
+using ErrorCodeName = std::pair<ErrorCode, const char*>;
+
+class ErrorCodeWireNameTest : public ::testing::TestWithParam<ErrorCodeName> {};
+
+TEST_P(ErrorCodeWireNameTest, RendersTheDocumentedName) {
+  EXPECT_STREQ(toString(GetParam().first), GetParam().second);
+}
+
+INSTANTIATE_TEST_SUITE_P(
+    DocumentedErrorCodes, ErrorCodeWireNameTest,
+    ::testing::Values(ErrorCodeName{ErrorCode::NONE, "NONE"},
+                      ErrorCodeName{ErrorCode::BAD_COMMAND, "BAD_COMMAND"},
+                      ErrorCodeName{ErrorCode::UNKNOWN_KEY, "UNKNOWN_KEY"},
+                      ErrorCodeName{ErrorCode::READ_ONLY, "READ_ONLY"},
+                      ErrorCodeName{ErrorCode::VALUE_OUT_OF_RANGE,
+                                    "VALUE_OUT_OF_RANGE"},
+                      ErrorCodeName{ErrorCode::BUSY, "BUSY"},
+                      ErrorCodeName{ErrorCode::NOTCH_TIMEOUT, "NOTCH_TIMEOUT"},
+                      ErrorCodeName{ErrorCode::MOTION_TIMEOUT, "MOTION_TIMEOUT"},
+                      ErrorCodeName{ErrorCode::DRIVER_FAULT, "DRIVER_FAULT"},
+                      ErrorCodeName{ErrorCode::DRIVER_UART, "DRIVER_UART"},
+                      ErrorCodeName{ErrorCode::EEPROM_INVALID, "EEPROM_INVALID"},
+                      ErrorCodeName{ErrorCode::CONFIG_INVALID, "CONFIG_INVALID"},
+                      ErrorCodeName{ErrorCode::INTERNAL_ERROR, "INTERNAL"}));
+
 }  // namespace
 }  // namespace scanner

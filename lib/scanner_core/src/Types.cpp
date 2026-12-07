@@ -56,4 +56,36 @@ const char* toString(StopReason reason) {
   return "";
 }
 
+const char* toString(ErrorCode error) {
+  switch (error) {
+    case ErrorCode::NONE:
+      return "NONE";
+    case ErrorCode::BAD_COMMAND:
+      return "BAD_COMMAND";
+    case ErrorCode::UNKNOWN_KEY:
+      return "UNKNOWN_KEY";
+    case ErrorCode::READ_ONLY:
+      return "READ_ONLY";
+    case ErrorCode::VALUE_OUT_OF_RANGE:
+      return "VALUE_OUT_OF_RANGE";
+    case ErrorCode::BUSY:
+      return "BUSY";
+    case ErrorCode::NOTCH_TIMEOUT:
+      return "NOTCH_TIMEOUT";
+    case ErrorCode::MOTION_TIMEOUT:
+      return "MOTION_TIMEOUT";
+    case ErrorCode::DRIVER_FAULT:
+      return "DRIVER_FAULT";
+    case ErrorCode::DRIVER_UART:
+      return "DRIVER_UART";
+    case ErrorCode::EEPROM_INVALID:
+      return "EEPROM_INVALID";
+    case ErrorCode::CONFIG_INVALID:
+      return "CONFIG_INVALID";
+    case ErrorCode::INTERNAL_ERROR:
+      return "INTERNAL";
+  }
+  return "";
+}
+
 }  // namespace scanner
