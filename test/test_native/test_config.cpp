@@ -467,5 +467,33 @@ TEST_P(FocusRejected, IsRejected) {
 INSTANTIATE_TEST_SUITE_P(AboveTheRange, FocusRejected,
                          ::testing::Values(5001, 65535));
 
+// ---------------------------------------------------------------------------
+// shutterMs
+// ---------------------------------------------------------------------------
+Config withShutterMs(uint16_t value) {
+  Config config = defaultConfig();
+  config.camera.shutterMs = value;
+  return config;
+}
+
+class ShutterAccepted : public ::testing::TestWithParam<uint16_t> {};
+
+TEST_P(ShutterAccepted, IsAccepted) {
+  ASSERT_EQ(validateConfig(withShutterMs(GetParam())), ErrorCode::NONE);
+}
+
+INSTANTIATE_TEST_SUITE_P(BoundariesAndDefault, ShutterAccepted,
+                         ::testing::Values(10, 150, 2000));
+
+class ShutterRejected : public ::testing::TestWithParam<uint16_t> {};
+
+TEST_P(ShutterRejected, IsRejected) {
+  ASSERT_EQ(validateConfig(withShutterMs(GetParam())),
+            ErrorCode::VALUE_OUT_OF_RANGE);
+}
+
+INSTANTIATE_TEST_SUITE_P(OutsideTheRange, ShutterRejected,
+                         ::testing::Values(9, 2001, 65535));
+
 }  // namespace
 }  // namespace scanner
