@@ -11,6 +11,10 @@ every capability below passes on hardware.
   Never batch tests at the end.
 - Core logic has no Arduino dependencies and no real time. Hardware adapters are
   written only in the last step of a milestone.
+- The controller's event and status reporting is implemented with the
+  controller, because the controller produces those facts. The serial command
+  handler, EEPROM persistence, fault detection and the status LED remain after
+  the MVP.
 - The concept docs define behavior; declarations live in headers. Choose the
   decomposition freely; do not treat this plan as a class or method list.
 
@@ -58,7 +62,6 @@ Re-plan on the bench. Candidates in rough order:
 - Optional driver fault detection: fault readback behind `IFaultSource`,
   `DRIVER_FAULT` / `EVT FAULT`. Until then the notch timeout is the only stop
   criterion.
-- Run bookkeeping and status reporting (counters, snapshot, event stream).
 - Serial commands and the full protocol surface.
 - Configuration: validation, persistence, pushes to consumers, log levels.
 - Calibration ([08](08-calibration.md)), the full acceptance checklist

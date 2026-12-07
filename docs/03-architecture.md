@@ -654,17 +654,19 @@ key and an optional integer; the vocabulary and its arguments are the ones in
 ### 9.1 Response/event ordering
 
 The protocol requires the response to a command to appear before any events it
-triggers. The implementation guarantees this without putting a queue in the
-core:
+triggers. Ordering is guaranteed without making the core wait for the serial
+port:
 
-- `SerialEventSink::emit()` appends the event to a small fixed FIFO (8 entries)
-  instead of writing immediately. `flush()` writes the queued `EVT` lines.
-- The command handler prints `OK`/`ERR`/`CFG`/`STATUS` first. It does not
-  flush the event FIFO.
-- Each loop iteration advances the controller, writes queued events, then
+- Event queueing and `EVT` rendering are core policy; the serial sink only
+  writes rendered lines. The queue is a fixed FIFO of 8 events.
+- The command handler prints `OK`/`ERR`/`CFG`/`STATUS` first. It does not flush
+  the queued events.
+- Each loop iteration advances the controller, flushes queued events, then
   processes commands. Events produced by a command are therefore written on
   the next tick, after the response.
-- If the FIFO is full, the new event is dropped and a `LOG WARN` is emitted.
+- A flush writes only complete lines that fit in the serial transmit buffer and
+  leaves the rest queued. It never blocks the loop.
+- If the queue is full, the new event is dropped and a `LOG WARN` is emitted.
   A single command produces at most two events, so overflow indicates a bug.
 - Periodic `STATUS` does not go through `IEventSink`. When `statusPeriodMs`
   expires, the controller writes a snapshot through `IStatusSink`;
@@ -687,8 +689,9 @@ core:
 Rules to stay within budget:
 
 - No `std::`, no `String`, no `new`/`malloc`.
-- Fixed buffers only: log line 96 bytes, command line 64 bytes, config aggregate
-  about 40 bytes.
+- Fixed buffers only: log line 96 bytes, event line 96 bytes, status line
+  about 192 bytes, command line 64 bytes, config aggregate about 40 bytes, and
+  a fixed 8-entry event queue.
 - `F()` for constant strings in the HAL.
 - Keep `snprintf` use in the logger; avoid `printf` in hot paths.
 - Check `pio run -e uno` output for the actual flash/RAM usage.

@@ -171,6 +171,15 @@ including its boundaries and error paths.
 - **Serial grammar** — case-insensitivity, whitespace, CRLF, argument count,
   numeric overflow, overlong keys and lines. See
   [05-serial-protocol.md](05-serial-protocol.md).
+- **Wire formatting** — every event and `STATUS` field renders the documented
+  name, order and value form; one parameterized case per event type and enum
+  member. The field meaning that depends on the event type (stop reason, error
+  code or boolean) is covered. See
+  [05-serial-protocol.md §4.4](05-serial-protocol.md#44-status) and
+  [§5](05-serial-protocol.md#5-events).
+- **Event queue** — FIFO order, wraparound, overflow drop and warning, and that
+  a flush leaves events queued when the output cannot accept a complete line.
+  See [03-architecture.md §9.1](03-architecture.md#91-responseevent-ordering).
 - **Inputs** — notch and button debounce, one-shot edges, boot-held button,
   short versus long press. See
   [03-architecture.md §7.1–7.2](03-architecture.md#71-notchsensor).
