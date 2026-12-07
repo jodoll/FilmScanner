@@ -4,19 +4,36 @@
 
 namespace scanner {
 
-// Records the activity-level calls made by the controller. The test drives
-// completion through isMoving_ and reports position through position_.
+// Records the activity-level calls made by the controller and models a move:
+// a start leaves the motor running until the test calls finishMove(). Reports
+// position through position_.
 class FakeMotionController : public IMotionController {
  public:
-  void startSeek() override { ++seekCalls_; }
-  void applyOffset() override { ++offsetCalls_; }
+  void startSeek() override {
+    ++seekCalls_;
+    isMoving_ = true;
+  }
+  void applyOffset() override {
+    ++offsetCalls_;
+    isMoving_ = movesOnOffset_;
+  }
   void startJog(int32_t amount) override {
     ++jogCalls_;
     lastJogAmount_ = amount;
+    isMoving_ = true;
   }
-  void stop() override { ++stopCalls_; }
-  void halt() override { ++haltCalls_; }
-  void idle() override { ++idleCalls_; }
+  void stop() override {
+    ++stopCalls_;
+    isMoving_ = true;
+  }
+  void halt() override {
+    ++haltCalls_;
+    isMoving_ = false;
+  }
+  void idle() override {
+    ++idleCalls_;
+    isMoving_ = false;
+  }
   void enable() override { ++enableCalls_; }
   void disable() override { ++disableCalls_; }
   void applyConfig(const MotionConfig& config) override {
@@ -27,6 +44,8 @@ class FakeMotionController : public IMotionController {
   bool isMoving() const override { return isMoving_; }
   bool isEnabled() const override { return isEnabled_; }
   int32_t position() const override { return position_; }
+
+  void finishMove() { isMoving_ = false; }
 
   int seekCalls_ = 0;
   int offsetCalls_ = 0;
@@ -42,6 +61,7 @@ class FakeMotionController : public IMotionController {
   MotionConfig config_{};
   bool isMoving_ = false;
   bool isEnabled_ = false;
+  bool movesOnOffset_ = true;
   int32_t position_ = 0;
 };
 

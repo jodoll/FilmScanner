@@ -33,7 +33,6 @@ class ScannerController {
   IButton& button_;
   ICamera& camera_;
   StateMachine machine_;
-  State previousState_ = State::BOOT;
 };
 
 }  // namespace scanner

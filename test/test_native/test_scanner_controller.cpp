@@ -59,6 +59,98 @@ TEST_F(ControllerTest, NotchInSeekStopsAndEntersStopping) {
   EXPECT_EQ(motion_.stopCalls_, 1);
 }
 
+TEST_F(ControllerTest, MotionCompletionAfterStoppingAppliesTheOffset) {
+  controller_.begin();
+  button_.setEvent(ButtonEvent::SHORT_PRESS);
+  controller_.tick();
+  notch_.setClosedEvent();
+  controller_.tick();
+
+  motion_.finishMove();
+  controller_.tick();
+
+  EXPECT_EQ(controller_.state(), State::OFFSET);
+  EXPECT_EQ(motion_.offsetCalls_, 1);
+}
+
+TEST_F(ControllerTest, MotionCompletionAfterOffsetStartsTheCamera) {
+  controller_.begin();
+  button_.setEvent(ButtonEvent::SHORT_PRESS);
+  controller_.tick();
+  notch_.setClosedEvent();
+  controller_.tick();
+  motion_.finishMove();
+  controller_.tick();
+
+  motion_.finishMove();
+  controller_.tick();
+
+  EXPECT_EQ(controller_.state(), State::CAMERA);
+  EXPECT_EQ(camera_.startCalls_, 1);
+}
+
+TEST_F(ControllerTest, ZeroOffsetReachesTheCameraOnTheNextTick) {
+  controller_.begin();
+  motion_.movesOnOffset_ = false;
+  button_.setEvent(ButtonEvent::SHORT_PRESS);
+  controller_.tick();
+  notch_.setClosedEvent();
+  controller_.tick();
+  motion_.finishMove();
+
+  controller_.tick();
+  EXPECT_EQ(controller_.state(), State::OFFSET);
+
+  controller_.tick();
+  EXPECT_EQ(controller_.state(), State::CAMERA);
+  EXPECT_EQ(motion_.offsetCalls_, 1);
+  EXPECT_EQ(camera_.startCalls_, 1);
+}
+
+TEST_F(ControllerTest, NotchInIdleDoesNotIdleTheMotorAgain) {
+  controller_.begin();
+
+  notch_.setClosedEvent();
+  controller_.tick();
+
+  EXPECT_EQ(controller_.state(), State::IDLE);
+  EXPECT_EQ(motion_.idleCalls_, 1);
+}
+
+TEST_F(ControllerTest, NotchInOffsetDoesNotRepeatTheOffset) {
+  controller_.begin();
+  button_.setEvent(ButtonEvent::SHORT_PRESS);
+  controller_.tick();
+  notch_.setClosedEvent();
+  controller_.tick();
+  motion_.finishMove();
+  controller_.tick();
+
+  notch_.setClosedEvent();
+  controller_.tick();
+
+  EXPECT_EQ(controller_.state(), State::OFFSET);
+  EXPECT_EQ(motion_.offsetCalls_, 1);
+}
+
+TEST_F(ControllerTest, NotchInCameraDoesNotRestartTheShot) {
+  controller_.begin();
+  button_.setEvent(ButtonEvent::SHORT_PRESS);
+  controller_.tick();
+  notch_.setClosedEvent();
+  controller_.tick();
+  motion_.finishMove();
+  controller_.tick();
+  motion_.finishMove();
+  controller_.tick();
+
+  notch_.setClosedEvent();
+  controller_.tick();
+
+  EXPECT_EQ(controller_.state(), State::CAMERA);
+  EXPECT_EQ(camera_.startCalls_, 1);
+}
+
 TEST_F(ControllerTest, LongPressInIdleEntersSeek) {
   controller_.begin();
   button_.setEvent(ButtonEvent::LONG_PRESS);

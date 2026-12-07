@@ -2,6 +2,15 @@
 
 namespace scanner {
 
+namespace {
+
+bool isMotionActivity(State state) {
+  return state == State::SEEK || state == State::STOPPING ||
+         state == State::OFFSET || state == State::JOG;
+}
+
+}  // namespace
+
 ScannerController::ScannerController(IMotionController& motion,
                                      INotchSensor& notch, IButton& button,
                                      ICamera& camera)
@@ -13,6 +22,9 @@ void ScannerController::tick() {
   handleButtonEvent(button_.consumeEvent());
   if (notch_.consumeClosedEvent()) {
     applyResult(machine_.notchDetected());
+  }
+  if (isMotionActivity(machine_.state()) && !motion_.isMoving()) {
+    applyResult(machine_.motionCompleted());
   }
 }
 
@@ -30,9 +42,11 @@ void ScannerController::handleButtonEvent(ButtonEvent event) {
 }
 
 void ScannerController::applyResult(const Result& result) {
-  runExitActions(previousState_, result.state);
+  if (result.previous == result.state) {
+    return;
+  }
+  runExitActions(result.previous, result.state);
   runEntryActions(result.state);
-  previousState_ = result.state;
 }
 
 void ScannerController::runExitActions(State previous, State next) {
@@ -46,14 +60,18 @@ void ScannerController::runEntryActions(State state) {
     case State::SEEK:
       motion_.startSeek();
       break;
+    case State::OFFSET:
+      motion_.applyOffset();
+      break;
+    case State::CAMERA:
+      camera_.start();
+      break;
     case State::IDLE:
     case State::FAULT:
       motion_.idle();
       break;
     case State::BOOT:
     case State::STOPPING:
-    case State::OFFSET:
-    case State::CAMERA:
     case State::JOG:
       break;
   }
