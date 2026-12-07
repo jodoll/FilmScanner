@@ -140,12 +140,20 @@ Requirements:
 
 1. Read the record bytes from the store. Unreadable → invalid.
 2. Reject it if magic, version, length or checksum fails.
-3. Copy the fields into the aggregate `Config`.
-4. Reject it if any value is out of range.
+3. Reject it if any raw field is out of range. Byte-encoded fields such as
+   `stealthChop` and `logLevel` are checked in their stored representation, before
+   they are converted to their domain type.
+4. Map the fields into the aggregate `Config`.
 5. On any rejection, load the defaults into the aggregate and log the warning.
 6. Push every slice into its consumer, whether the record was used or not, so the
    components start from the loaded values rather than from their construction
    defaults.
+
+The record is a wire format and keeps byte-encoded fields as bytes; the aggregate
+holds the domain type. Validation therefore runs on the record, where an invalid
+encoding is still representable, and mapping only happens for a record that
+passed. See
+[ADR-0007](adr/0007-config-ownership-and-push.md#amendment-2026-12-07-validate-the-record-before-mapping-it).
 
 ### 4.2 Save
 

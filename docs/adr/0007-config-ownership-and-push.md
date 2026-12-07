@@ -51,9 +51,9 @@ change.
 3. `ConfigManager::set(key, value)` validates, mutates the aggregate, and calls
    exactly one `applyConfig(...)` on the owning component. A rejected set
    changes nothing and pushes nothing.
-4. `begin()` loads EEPROM into the aggregate, validates, then pushes every slice
-   once. `reset()` writes defaults into the aggregate, pushes everything, then
-   saves.
+4. `begin()` loads the EEPROM record, validates it, maps it into the aggregate,
+   then pushes every slice once. `reset()` writes defaults into the aggregate,
+   pushes everything, then saves. See the 2026-12-07 amendment below.
 5. `save()` serialises the aggregate, never component state.
 6. `get()` and `CONFIG` read the aggregate.
 7. Values are never read back from components. The aggregate is the source of
@@ -119,3 +119,17 @@ Negative:
   blurs who validates.
 - **A callback per key.** Correct but verbose, and it duplicates the ownership
   that the slice plus `applyConfig` already provides.
+
+## Amendment 2026-12-07: validate the record before mapping it
+
+Point 4 originally said "loads EEPROM into the aggregate, validates". That order
+does not work for byte-encoded fields once the slice uses the domain type. If the
+record stored `2` for `stealthChop`, copying it into a `bool` would coerce it to
+`true` and the value could no longer be rejected.
+
+The load order is therefore: validate the raw record, then map it into the
+aggregate. The record keeps byte-encoded fields as bytes; the aggregate uses the
+domain type (`bool` for `stealthChop`). `validateConfig()` covers the aggregate;
+record-level validation covers the byte encodings. Behavior is unchanged: an
+invalid record still yields defaults plus the warning. See
+[06-configuration.md §4.1](../06-configuration.md#41-load).
