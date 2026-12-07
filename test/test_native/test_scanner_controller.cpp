@@ -325,6 +325,51 @@ TEST_F(ControllerTest, DisableOutsideIdleIsRejected) {
   EXPECT_EQ(events_.at(0).type, EventType::RUN_STARTED);
 }
 
+TEST_F(ControllerTest, StartWhileActiveIsRejected) {
+  controller_.begin();
+  ASSERT_EQ(controller_.startContinuousRun(), ErrorCode::NONE);
+
+  EXPECT_EQ(controller_.startContinuousRun(), ErrorCode::BUSY);
+  EXPECT_EQ(controller_.state(), State::SEEK);
+  EXPECT_EQ(motion_.seekCalls_, 1);
+  ASSERT_EQ(events_.count(), 1);
+  EXPECT_EQ(events_.at(0).type, EventType::RUN_STARTED);
+}
+
+TEST_F(ControllerTest, ScanOneFrameOutsideIdleIsRejected) {
+  controller_.begin();
+  ASSERT_EQ(controller_.startContinuousRun(), ErrorCode::NONE);
+
+  EXPECT_EQ(controller_.scanOneFrame(), ErrorCode::BUSY);
+  EXPECT_EQ(controller_.state(), State::SEEK);
+  EXPECT_EQ(controller_.mode(), Mode::RUN);
+  EXPECT_EQ(motion_.seekCalls_, 1);
+  ASSERT_EQ(events_.count(), 1);
+  EXPECT_EQ(events_.at(0).type, EventType::RUN_STARTED);
+}
+
+TEST_F(ControllerTest, ShootOutsideIdleIsRejected) {
+  controller_.begin();
+  ASSERT_EQ(controller_.startContinuousRun(), ErrorCode::NONE);
+
+  EXPECT_EQ(controller_.shootCurrentFrame(), ErrorCode::BUSY);
+  EXPECT_EQ(controller_.state(), State::SEEK);
+  EXPECT_EQ(camera_.startCalls_, 0);
+  ASSERT_EQ(events_.count(), 1);
+  EXPECT_EQ(events_.at(0).type, EventType::RUN_STARTED);
+}
+
+TEST_F(ControllerTest, JogOutsideIdleIsRejected) {
+  controller_.begin();
+  ASSERT_EQ(controller_.startContinuousRun(), ErrorCode::NONE);
+
+  EXPECT_EQ(controller_.jog(100), ErrorCode::BUSY);
+  EXPECT_EQ(controller_.state(), State::SEEK);
+  EXPECT_EQ(motion_.jogCalls_, 0);
+  ASSERT_EQ(events_.count(), 1);
+  EXPECT_EQ(events_.at(0).type, EventType::RUN_STARTED);
+}
+
 TEST_F(ControllerTest, SnapshotReportsTheCurrentStatus) {
   controller_.begin();
   motion_.position_ = 1358;
