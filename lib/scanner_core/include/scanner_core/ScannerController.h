@@ -5,6 +5,7 @@
 #include "scanner_core/IButton.h"
 #include "scanner_core/ICamera.h"
 #include "scanner_core/IClock.h"
+#include "scanner_core/IEventSink.h"
 #include "scanner_core/IMotionController.h"
 #include "scanner_core/INotchSensor.h"
 #include "scanner_core/RunConfig.h"
@@ -18,7 +19,7 @@ class ScannerController {
  public:
   ScannerController(IMotionController& motion, INotchSensor& notch,
                     IButton& button, ICamera& camera, IClock& clock,
-                    const RunConfig& config);
+                    IEventSink& events, const RunConfig& config);
 
   void begin();
   void tick();
@@ -30,12 +31,14 @@ class ScannerController {
   void applyResult(const Result& result);
   void runExitActions(State previous, State next, StopReason reason);
   void runEntryActions(State state);
+  void emitAnnouncements(uint16_t announcements);
 
   IMotionController& motion_;
   INotchSensor& notch_;
   IButton& button_;
   ICamera& camera_;
   IClock& clock_;
+  IEventSink& events_;
   RunConfig config_;
   StateMachine machine_;
   uint32_t seekDeadlineMs_ = 0;

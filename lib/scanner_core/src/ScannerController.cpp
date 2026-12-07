@@ -19,12 +19,14 @@ bool hasReached(uint32_t now, uint32_t deadline) {
 ScannerController::ScannerController(IMotionController& motion,
                                      INotchSensor& notch, IButton& button,
                                      ICamera& camera, IClock& clock,
+                                     IEventSink& events,
                                      const RunConfig& config)
     : motion_(motion),
       notch_(notch),
       button_(button),
       camera_(camera),
       clock_(clock),
+      events_(events),
       config_(config) {}
 
 void ScannerController::begin() { applyResult(machine_.bootCompleted()); }
@@ -65,6 +67,13 @@ void ScannerController::applyResult(const Result& result) {
   }
   runExitActions(result.previous, result.state, result.reason);
   runEntryActions(result.state);
+  emitAnnouncements(result.announcements);
+}
+
+void ScannerController::emitAnnouncements(uint16_t announcements) {
+  if ((announcements & static_cast<uint16_t>(Announcement::RUN_STARTED)) != 0) {
+    events_.emit(Event{EventType::RUN_STARTED, 0, 0, 0});
+  }
 }
 
 void ScannerController::runExitActions(State previous, State next,

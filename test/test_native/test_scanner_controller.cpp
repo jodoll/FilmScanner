@@ -3,6 +3,7 @@
 #include "fakes/FakeButton.h"
 #include "fakes/FakeCamera.h"
 #include "fakes/FakeClock.h"
+#include "fakes/FakeEventSink.h"
 #include "fakes/FakeMotionController.h"
 #include "fakes/FakeNotchSensor.h"
 #include "scanner_core/ScannerController.h"
@@ -20,8 +21,9 @@ class ControllerTest : public ::testing::Test {
   FakeButton button_;
   FakeCamera camera_;
   FakeClock clock_;
+  FakeEventSink events_;
   ScannerController controller_{
-      motion_, notch_, button_, camera_, clock_,
+      motion_, notch_, button_, camera_, clock_, events_,
       RunConfig{kNotchTimeoutMs, kStatusPeriodDisabled}};
 };
 
@@ -210,6 +212,16 @@ TEST_F(ControllerTest, SeekTimesOutWhenTheNotchDoesNotClose) {
   EXPECT_EQ(controller_.state(), State::IDLE);
   EXPECT_EQ(motion_.haltCalls_, 1);
   EXPECT_EQ(motion_.idleCalls_, 2);
+}
+
+TEST_F(ControllerTest, RunStartEmitsRunStarted) {
+  controller_.begin();
+  button_.setEvent(ButtonEvent::SHORT_PRESS);
+
+  controller_.tick();
+
+  ASSERT_EQ(events_.count(), 1);
+  EXPECT_EQ(events_.at(0).type, EventType::RUN_STARTED);
 }
 
 TEST_F(ControllerTest, LongPressInIdleEntersSeek) {
