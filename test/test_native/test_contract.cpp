@@ -8,6 +8,7 @@
 #include "scanner_core/DriverConfig.h"
 #include "scanner_core/IClock.h"
 #include "scanner_core/IEventSink.h"
+#include "scanner_core/IFaultSource.h"
 #include "scanner_core/IInput.h"
 #include "scanner_core/ILogSink.h"
 #include "scanner_core/IMotionController.h"
