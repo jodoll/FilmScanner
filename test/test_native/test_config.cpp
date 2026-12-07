@@ -439,5 +439,33 @@ TEST_P(SettleRejected, IsRejected) {
 INSTANTIATE_TEST_SUITE_P(AboveTheRange, SettleRejected,
                          ::testing::Values(5001, 65535));
 
+// ---------------------------------------------------------------------------
+// focusMs
+// ---------------------------------------------------------------------------
+Config withFocusMs(uint16_t value) {
+  Config config = defaultConfig();
+  config.camera.focusMs = value;
+  return config;
+}
+
+class FocusAccepted : public ::testing::TestWithParam<uint16_t> {};
+
+TEST_P(FocusAccepted, IsAccepted) {
+  ASSERT_EQ(validateConfig(withFocusMs(GetParam())), ErrorCode::NONE);
+}
+
+INSTANTIATE_TEST_SUITE_P(BoundariesAndDefault, FocusAccepted,
+                         ::testing::Values(0, 300, 5000));
+
+class FocusRejected : public ::testing::TestWithParam<uint16_t> {};
+
+TEST_P(FocusRejected, IsRejected) {
+  ASSERT_EQ(validateConfig(withFocusMs(GetParam())),
+            ErrorCode::VALUE_OUT_OF_RANGE);
+}
+
+INSTANTIATE_TEST_SUITE_P(AboveTheRange, FocusRejected,
+                         ::testing::Values(5001, 65535));
+
 }  // namespace
 }  // namespace scanner
