@@ -238,6 +238,23 @@ TEST_F(ControllerTest, NotchEmitsTheMotionPosition) {
   EXPECT_EQ(events_.at(1).value, 1290);
 }
 
+TEST_F(ControllerTest, FirstFrameStartsAtIndexOne) {
+  controller_.begin();
+  button_.setEvent(ButtonEvent::SHORT_PRESS);
+  controller_.tick();
+  notch_.setClosedEvent();
+  controller_.tick();
+  motion_.finishMove();
+  controller_.tick();
+  motion_.finishMove();
+
+  controller_.tick();
+
+  ASSERT_EQ(events_.count(), 3);
+  EXPECT_EQ(events_.at(2).type, EventType::FRAME_STARTED);
+  EXPECT_EQ(events_.at(2).value, 1);
+}
+
 TEST_F(ControllerTest, LongPressInIdleEntersSeek) {
   controller_.begin();
   button_.setEvent(ButtonEvent::LONG_PRESS);

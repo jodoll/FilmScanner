@@ -67,7 +67,14 @@ void ScannerController::applyResult(const Result& result) {
   }
   runExitActions(result.previous, result.state, result.reason);
   runEntryActions(result.state);
+  updateCounters(result.announcements);
   emitAnnouncements(result.announcements);
+}
+
+void ScannerController::updateCounters(uint16_t announcements) {
+  if ((announcements & static_cast<uint16_t>(Announcement::RUN_STARTED)) != 0) {
+    runFrames_ = 0;
+  }
 }
 
 void ScannerController::emitAnnouncements(uint16_t announcements) {
@@ -76,6 +83,10 @@ void ScannerController::emitAnnouncements(uint16_t announcements) {
   }
   if ((announcements & static_cast<uint16_t>(Announcement::RUN_STARTED)) != 0) {
     events_.emit(Event{EventType::RUN_STARTED, 0, 0, 0});
+  }
+  if ((announcements & static_cast<uint16_t>(Announcement::FRAME_STARTED)) != 0) {
+    events_.emit(
+        Event{EventType::FRAME_STARTED, 0, static_cast<int32_t>(runFrames_ + 1), 0});
   }
 }
 

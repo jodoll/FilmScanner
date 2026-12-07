@@ -31,6 +31,7 @@ class ScannerController {
   void applyResult(const Result& result);
   void runExitActions(State previous, State next, StopReason reason);
   void runEntryActions(State state);
+  void updateCounters(uint16_t announcements);
   void emitAnnouncements(uint16_t announcements);
 
   IMotionController& motion_;
@@ -42,6 +43,7 @@ class ScannerController {
   RunConfig config_;
   StateMachine machine_;
   uint32_t seekDeadlineMs_ = 0;
+  uint32_t runFrames_ = 0;
 };
 
 }  // namespace scanner
